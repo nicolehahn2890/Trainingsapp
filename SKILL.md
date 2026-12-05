@@ -501,8 +501,8 @@ expBackup()             Backup: JSON {app:'peach',v:1,date,data:S.data} in die Z
                         Fallback: Text ins bk-ta-Feld + markieren. UI unten in der Uebersicht (bk-card).
 impBackup()             Import: akzeptiert das Wrapper-Format ODER rohes peach_v4-Objekt. Validiert
                         Keys (__w_d_e / tip__ / set__), confirm() vor Ueberschreiben. Danach dieselben
-                        Korrekturen wie beim Start: markLegacy, markV3, migLegCurl, migOrderV2, migBBSets,
-                        repairSlots (seit 02.10.2026 — vorher zeigte ein aelteres Backup bis zum Neustart
+                        Korrekturen wie beim Start: markLegacy, markV3, migLegCurl, migUeberkopf, migBStance,
+                        migOrderV2, migBBSets, migGMSets, migGXRange, repairSlots (seit 02.10.2026 — vorher zeigte ein aelteres Backup bis zum Neustart
                         verschobene Zeilen). pv__/wt__-Keys zaehlen nicht als Eintraege.
 checkUpdate()           Auto-Update gegen iOS-Webapp-Cache: holt die AUSGELIEFERTE index.html von
                         der eigenen Domain (kein API-Limit) und vergleicht deren BUILD_ID mit der
@@ -1710,7 +1710,7 @@ NEU. **Nachtrag: Rep-Bereich gehoert in den Vergleichsschluessel:** Der erste Wu
    Gesamtsumme, parseWeight fuer Spannen/Komma, P3/Plan-Umschalter entfernt,
    Dropdown-Such-Fokus-Fix, REC-Stern im Dropdown, veraltete Duplikat-PDF geloescht.
 
-Konsistenz-Audit (zuletzt ausgefuehrt 02.10.2026, laeuft jetzt automatisch in tests/gesamtcheck.test.js): alle 142 Uebungen haben Tipps, keine verwaisten
+Konsistenz-Audit (seit 02.10.2026 automatisch in tests/gesamtcheck.test.js, zuletzt gruen 05.12.2026): alle 147 Uebungen haben Tipps, keine verwaisten
 Tipps/REC-Eintraege, keine Duplikate, Rep-Bereiche plausibel (4-8/6-10/8-12), jede im Plan
 verwendete Kategorie (P3/P4 UND P3_V1/P4_V1) existiert in EXERCISES und hat eine Farbe in CC,
 prog()/rcol()/autoExtraSets() per Funktionstest verifiziert.

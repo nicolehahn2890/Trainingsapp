@@ -8,7 +8,7 @@ iPhone werden dabei nie beruehrt.
 
 | Datei | Prueft |
 |---|---|
-| `b-stance.test.js` | B-Stance RDL statt Single-Leg RDL (23.10.2026): neue Uebung mit Stern und Tipp in Glute & Hams, Single-Leg RDL nicht mehr in der Auswahl, alter Eintrag bleibt an seiner Zeile, kein Vorschlag im neuen Zyklus |
+| `b-stance.test.js` | B-Stance RDL statt Single-Leg RDL (23.10.2026): neue Uebung mit Stern und Tipp in Glute & Hams, Single-Leg RDL nicht mehr in der Auswahl, alter Eintrag bleibt an seiner Zeile, kein Vorschlag im neuen Zyklus (seit 05.12.2026 mit der Variante B-Stance RDL Maschine) |
 | `b-stance-varianten.test.js` | B-Stance in vier Varianten (05.12.2026): Maschine / Belt Squat / KH / LH mit Stern und eigenem Tipp an der Stelle der allgemeinen, alter Name in RETIRED; Umbenennung alter Eintraege (exercise + base, alte Zyklen), Einstellung und Notiz auf die Maschine, Vorwert laeuft weiter, Konflikt bei vorhandener Einstellung, Backup-Import, Idempotenz, keine Kopie ohne betroffene Daten |
 | `badge-zeile.test.js` | Badge und ✓ stehen immer in der 2. Zeile unter der Uebungsauswahl (390 und 430 px), keine Leerzeile ohne Badge |
 | `flex-woche.test.js` | 3 oder 4 Tage pro Woche: 3-Tage-Plan V3 (62 Saetze, Partnerzeilen, Tag B nur 2x Glute Max), Uebernahme in beide Richtungen, Vorwerte/Steigerung/Auto-Satz/Uebersicht ueber beide Wochenarten, Rueckfrage beim Umstellen, alter 3-Tage-Plan (Marker 2) und alte Zyklen unveraendert, Tempo |
