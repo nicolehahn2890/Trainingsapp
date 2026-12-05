@@ -12,13 +12,13 @@ const base={pv__done:1,pv__v3:1,pv__bb3:1,pv__gm3:1,pv__gx48:1};
 await page.evaluate(d=>{localStorage.clear();localStorage.setItem('peach_mig_add','1');localStorage.setItem('peach_v4',JSON.stringify(d));localStorage.setItem('peach_ui',JSON.stringify({view:'training',week:1,cy:'cycle2',pt:'p4',openDays:{0:true}}));},base);
 await page.reload();await page.waitForTimeout(300);
 const T='Trap Bar Deadlift';
-ok(await page.evaluate(T=>EXERCISES['Glute & Hams'].includes(T)&&EXERCISES['Glute & Hams'].length===9&&CATOF[T]==='Glute & Hams'&&!REC.has(T)&&!isAssist(T)&&!RETIRED[T],T),'Trap Bar Deadlift: in Glute & Hams (9 Uebungen), Kategorie bekannt, kein Stern, nicht assistiert');
+ok(await page.evaluate(T=>EXERCISES['Glute & Hams'].includes(T)&&EXERCISES['Glute & Hams'].length===12&&CATOF[T]==='Glute & Hams'&&!REC.has(T)&&!isAssist(T)&&!RETIRED[T],T),'Trap Bar Deadlift: in Glute & Hams (12 Uebungen), Kategorie bekannt, kein Stern, nicht assistiert');
 ok(await page.evaluate(T=>/Stand:/.test(TIPS[T])&&/Ausführung:/.test(TIPS[T])&&/Po-Fokus/.test(TIPS[T])&&!/°/.test(TIPS[T]),T),'Tipp mit Stand + Ausfuehrung und Po-Fokus-Hinweis');
 ok(await page.evaluate(()=>{const p=planOf('cycle2');return p[0].e[5].c==='Glute & Hams'&&p[0].e[5].r.join('-')==='4-8'}),'Plan unveraendert: 4-Tage Tag A Zeile 6 = Glute & Hams 4-8');
 // Dropdown Tag A Glute & Hams
 await page.click('#pw-0-5 .pick-btn');await page.waitForTimeout(120);
 const opts=await page.$$eval('.dropdown .drop-opt:not(.drop-empty-opt)',e=>e.map(x=>({v:x.getAttribute('data-val'),t:x.textContent})));
-ok(opts.length===9&&opts.some(o=>o.v===T&&!o.t.includes('★'))&&opts.some(o=>o.v==='B-Stance RDL'&&o.t.includes('★')),'Auswahl Glute & Hams: 9 Uebungen, Trap Bar Deadlift ohne Stern ('+opts.map(o=>o.v).join(', ')+')');
+ok(opts.length===12&&opts.some(o=>o.v===T&&!o.t.includes('★'))&&opts.some(o=>o.v==='B-Stance RDL Maschine'&&o.t.includes('★')),'Auswahl Glute & Hams: 12 Uebungen, Trap Bar Deadlift ohne Stern ('+opts.map(o=>o.v).join(', ')+')');
 await page.click('.dropdown .drop-opt[data-val="'+T+'"]');await page.waitForTimeout(150);
 ok(!(await page.isVisible('#sheet .sheet').catch(()=>false)),'Woche 1: keine Wechsel-Rueckfrage');
 const txt=async sel=>(await page.textContent(sel).catch(()=>''));

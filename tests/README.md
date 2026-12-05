@@ -9,6 +9,7 @@ iPhone werden dabei nie beruehrt.
 | Datei | Prueft |
 |---|---|
 | `b-stance.test.js` | B-Stance RDL statt Single-Leg RDL (23.10.2026): neue Uebung mit Stern und Tipp in Glute & Hams, Single-Leg RDL nicht mehr in der Auswahl, alter Eintrag bleibt an seiner Zeile, kein Vorschlag im neuen Zyklus |
+| `b-stance-varianten.test.js` | B-Stance in vier Varianten (05.12.2026): Maschine / Belt Squat / KH / LH mit Stern und eigenem Tipp an der Stelle der allgemeinen, alter Name in RETIRED; Umbenennung alter Eintraege (exercise + base, alte Zyklen), Einstellung und Notiz auf die Maschine, Vorwert laeuft weiter, Konflikt bei vorhandener Einstellung, Backup-Import, Idempotenz, keine Kopie ohne betroffene Daten |
 | `badge-zeile.test.js` | Badge und ✓ stehen immer in der 2. Zeile unter der Uebungsauswahl (390 und 430 px), keine Leerzeile ohne Badge |
 | `flex-woche.test.js` | 3 oder 4 Tage pro Woche: 3-Tage-Plan V3 (62 Saetze, Partnerzeilen, Tag B nur 2x Glute Max), Uebernahme in beide Richtungen, Vorwerte/Steigerung/Auto-Satz/Uebersicht ueber beide Wochenarten, Rueckfrage beim Umstellen, alter 3-Tage-Plan (Marker 2) und alte Zyklen unveraendert, Tempo |
 | `gesamtcheck.test.js` | Grosser Durchlauf: Konsistenz-Audit (Uebungen, Tipps, Plaene, Partnerzeilen, max. 2x Glute Max pro Tag, Beinbeuger 1x/Woche), Update eines realistischen Altstands ohne Datenverlust, alle 288 Ansichten, kompletter Zyklus mit gemischten 3/4-Tage-Wochen bis Woche 12 und Uebergang, Layout 390/430 px, Backup-Rundreise |
@@ -17,7 +18,8 @@ iPhone werden dabei nie beruehrt.
 | `funktion.test.js` | Rendering aller 288 Ansichten, Layout, Eingaben, Saetze, Badges, Vergleichslogik, Auto-Zusatzsatz, Navigation, Tipps, Uebersicht, Backup, Robustheit |
 | `hersteller.test.js` | Leg Curls liegend / Beinstrecker mit Panatta und Precor, Leg Curls sitzend nur Precor; alte Namen bleiben erhalten, werden in neuen Zyklen nicht vorgeschlagen |
 | `planwechsel.test.js` | Alte Zyklen behalten ihren Plan, neue Zyklen den neuen, Uebernahme der Uebungen, Reihenfolge, Leg Curls nur unter Beinbeuger |
-| `trap-bar.test.js` | Trap Bar Deadlift in Glute & Hams (24.11.2026): Uebung mit Tipp (Stand + Ausfuehrung, Po-Fokus), ohne Stern, 9 Optionen in der Auswahl, Auswahl/Gewicht/Reps gespeichert, Vererbung + Vorwert in Woche 2, Plan unveraendert |
+| `trap-bar.test.js` | Trap Bar Deadlift in Glute & Hams (24.11.2026): Uebung mit Tipp (Stand + Ausfuehrung, Po-Fokus), ohne Stern, 12 Optionen in der Auswahl (seit 05.12.2026), Auswahl/Gewicht/Reps gespeichert, Vererbung + Vorwert in Woche 2, Plan unveraendert |
+| `ueberkopfmaschine.test.js` | Ueberkopfmaschine nach Hersteller (27.11.2026): Panatta + Precor in der Auswahl, alter Name in RETIRED, Umbenennung alter Eintraege, Einstellung und Notiz auf Precor (migUeberkopf), Backup-Import, Idempotenz |
 | `uebungswechsel.test.js` | Uebungswechsel ab Woche 2: "Nur diese Woche" / "Ab jetzt im Zyklus", Label, Abbrechen, keine Frage in Woche 1 / bei leerer Vorwoche / gleicher Uebung, naechster Zyklus nimmt die Standard-Uebung |
 | `verlauf-planwechsel.test.js` | Echter Verlauf: 4 Tage Z1 W1-3 -> 3 Tage Z1 W1-12 -> 4 Tage Z2 |
 | `verlauf-woche1-2.test.js` | Woche 1 und 2 zeigen denselben Vorwert (gleicher Rep-Bereich zuerst) |

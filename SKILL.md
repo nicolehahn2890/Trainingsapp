@@ -53,7 +53,7 @@ auf main einmalig eine Sicherheitsfreigabe verlangen; dann kurz bestaetigen lass
   peach_try_[BUILD_ID], siehe checkUpdate),
   peach_ui (zuletzt offene Position: view/week/cy/pt/openDays — getrennt von peach_v4).
   Sicherheitskopien vor Daten-Eingriffen: peach_v4_pre_add, peach_v4_pre_fix, peach_v4_pre_v2,
-  peach_v4_pre_v3, peach_v4_pre_order, peach_v4_pre_ukm (Umbenennung Ueberkopfmaschine). Unlesbares peach_v4 (kaputtes JSON) wird beim Start als Rohtext nach
+  peach_v4_pre_v3, peach_v4_pre_order, peach_v4_pre_ukm (Umbenennung Ueberkopfmaschine), peach_v4_pre_bst (Umbenennung B-Stance RDL). Unlesbares peach_v4 (kaputtes JSON) wird beim Start als Rohtext nach
   peach_v4_corrupt kopiert und NICHT ueberschrieben (load/loadFailed).
   Plan-Version pro Zyklus steht als pv__-Marker IN peach_v4 (siehe Key-Formate).
   (peach_theme wurde entfernt — es gibt keinen Dark Mode mehr.)
@@ -907,13 +907,15 @@ Adduktoren (8): Adduktionsmaschine, Adduktion Kabel Stehend, Adduktion Kabel Lie
 
 Glute & Quad (11): Low Bar Squat, Beinpresse 45 Grad, Beinpresse, Step Ups, Split Squat Kurzhantel, Split Squat Langhantel, Split Squat Multipresse, Hack Squat, Reverse Lunge, Belt Squat, Super Squat
 
-Glute & Hams (9): RDL Langhantel, RDL Kurzhanteln, RDL Maschine, Belt Squat RDL, Glute Hyperextensions, Reverse Hack RDL, Good Mornings, B-Stance RDL, Trap Bar Deadlift
+Glute & Hams (12): RDL Langhantel, RDL Kurzhanteln, RDL Maschine, Belt Squat RDL, Glute Hyperextensions, Reverse Hack RDL, Good Mornings, B-Stance RDL Maschine, B-Stance Belt Squat, B-Stance KH, B-Stance LH, Trap Bar Deadlift
 (Trap Bar Deadlift seit 24.11.2026 — Wunsch. Bewusst OHNE Stern: mit tiefer Kniebeuge quad-lastiger als ein RDL
 (Swinton 2011, Camara 2016); der Tipp beschreibt die hueftbetonte Ausfuehrung. Sinnvoll vor allem fuer die schwere
 4-8-Zeile Tag A.)
-(B-Stance RDL seit 23.10.2026 statt Single-Leg RDL — Wunsch: Single-Leg raus. Name bewusst ohne KH/LH, Rexi legt
-sich noch nicht fest; der Tipp sagt "Gewicht immer gleich eintragen (bei Kurzhanteln pro Hantel)". Single-Leg RDL
-steht in RETIRED (Kategorie Glute & Hams), Tipp bleibt fuer alte Eintraege.)
+(B-Stance RDL seit 23.10.2026 statt Single-Leg RDL — Wunsch: Single-Leg raus. Single-Leg RDL steht in RETIRED
+(Kategorie Glute & Hams), Tipp bleibt fuer alte Eintraege. Seit 05.12.2026 in VIER Varianten (Wunsch, Namen von Rexi,
+Bindestrich wie vorher): B-Stance RDL Maschine / B-Stance Belt Squat / B-Stance KH / B-Stance LH — alle mit Stern und
+eigenem Tipp (gleicher Stand, Ausfuehrung je Geraet; Maschine/Belt Squat mit Einstellung, KH "Gewicht pro Hantel").
+Der allgemeine Name "B-Stance RDL" steht in RETIRED; seine Werte waren an der RDL Maschine -> migBStance, siehe AUSNAHME.)
 
 Beinbeuger (5, NEU Sept. 2026): Leg Curls sitzend (Precor), Leg Curls liegend (Panatta), Leg Curls liegend (Precor), Leg Curls stehend, Nordic Curls
 (Leg Curls + Nordic Curls NUR hier — keine Dopplung in Glute & Hams, ausdruecklicher Wunsch)
@@ -935,6 +937,9 @@ jedem Start (und in impBackup, nach migLegCurl, VOR repairSlots) alle Eintraege 
 wird entfernt), set__ex__ und tip__ex__ auf "Ueberkopfmaschine (Precor)" um. Hat die Variante schon eine eigene
 Einstellung/Notiz, bleibt die alte unter dem alten Namen stehen. Sicherheitskopie peach_v4_pre_ukm, kein Guard
 (idempotent). Der alte Name bleibt trotzdem in RETIRED — die Tipp-Kopie fuer die Varianten haengt daran.
+Ebenso B-Stance (05.12.2026): migBStance benennt "B-Stance RDL" auf "B-Stance RDL Maschine" um (Sicherheitskopie
+peach_v4_pre_bst), gleich nach migUeberkopf (Start und impBackup). Beide rufen die gemeinsame Funktion
+renameEx(alt, neu, Sicherheitskopie-Key) — fuer kuenftige Umbenennungen dieselbe nehmen.
 RETIRED ist der allgemeine Weg, eine Uebung aus der Auswahl zu nehmen, ohne Daten zu verlieren (so auch
 Single-Leg RDL am 23.10.2026): Eintrag in RETIRED mit Kategorie, aus EXERCISES + REC entfernen, TIPS behalten.
 Die laufende Zeile behaelt die Uebung (inhEx), bis Rexi wechselt; erst der neue Zyklus schlaegt sie nicht mehr vor.
@@ -959,7 +964,7 @@ Bauch: Panatta Super Crunch, Panatta Low Crunch, Panatta High Crunch, Panatta Si
 Ruecken: Rudermaschine (Panatta), Rudermaschine (Precor), High Row Maschine, Latzug Maschine (Panatta), Latzug Maschine (Precor)
 Brust: Brustpresse (Panatta), Brustpresse (Precor)
 Schultern: Seithebemaschine (sitzend), Seithebemaschine (stehend), Ueberkopfmaschine (Panatta), Ueberkopfmaschine (Precor)
-Spezial: 3D Abduktor Maschine, Belt Squat, Belt Squat RDL, Beinpresse 45 Grad, RDL Maschine, Diverging Low Row
+Spezial: 3D Abduktor Maschine, Belt Squat, Belt Squat RDL, B-Stance Belt Squat, Beinpresse 45 Grad, RDL Maschine, B-Stance RDL Maschine, Diverging Low Row
 
 ---
 
@@ -1086,6 +1091,16 @@ dort, Rexi vorher fragen. references/ NIE ins Repo kopieren.
 ---
 
 ## Aenderungs-Historie (Kurzfassung, neueste zuerst)
+
+NEU. **B-Stance in vier Varianten (05.12.2026, Version 2026-12-05-01).** Wunsch: B-Stance unterscheiden nach
+   RDL Maschine, Belt Squat, KH und LH, der allgemeine Eintrag raus, seine Werte waren an der RDL Maschine.
+   "B-Stance RDL Maschine", "B-Stance Belt Squat", "B-Stance KH", "B-Stance LH" an der Stelle der allgemeinen in
+   EXERCISES (Glute & Hams 12, 147 gesamt), alle mit Stern und eigenem Tipp. "B-Stance RDL" in RETIRED (Tipp bleibt).
+   migBStance benennt alte Eintraege (exercise + base, alle Zyklen), Einstellung und Notiz auf die Maschine um (auch
+   beim Backup-Import) -> Vorwerte laufen dort weiter; die anderen drei starten ohne Vorwert. Die Umbenennung laeuft
+   ueber die neue gemeinsame Funktion renameEx (migUeberkopf nutzt sie jetzt auch, Verhalten unveraendert). Kein Plan-
+   oder Datenumbau sonst. Neuer Test tests/b-stance-varianten.test.js (gegen den alten Stand rot); b-stance,
+   trap-bar und planwechsel zaehlen jetzt 12 Optionen. Alle 24 Testreihen gruen.
 
 NEU. **Ueberkopfmaschine nach Hersteller (27.11.2026, Version 2026-11-27-01).** Wunsch: bei Schultern Panatta und
    Precor unterscheiden, der allgemeine Eintrag raus. "Ueberkopfmaschine (Panatta)" + "(Precor)" an der Stelle der
