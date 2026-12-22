@@ -87,6 +87,8 @@ button:disabled:active{transform:none;}
    ink hat auf jeder Farbflaeche genug Kontrast (ein pinker Ring verschwand auf Tag B).
    !important so it also wins over outline:none in component styles. */
 :focus-visible{outline:3px solid var(--ink)!important;outline-offset:3px;}
+/* Eingabefelder: Ring direkt am Rahmen, sonst verdeckt er Satz-Nummer und Vorwert der Rep-Felder */
+input:focus-visible,textarea:focus-visible{outline-offset:-1px;}
 @keyframes fadeSlide{from{transform:translateY(8px)}to{transform:translateY(0)}}
 @keyframes dropIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
 .fade-in{animation:fadeSlide var(--dur-anim) var(--ease);}
@@ -110,10 +112,12 @@ button:disabled:active{transform:none;}
 .plan-group,.cycle-group{display:flex;gap:4px;flex-wrap:wrap;align-items:center;}
 /* Breit genug fuer eine Zeile: Plan, Zyklus, Wochenwahl rechts */
 @media(min-width:600px){.cycle-group{order:1}.week-nav{order:2}}
+/* Bis 424 px steht die Wochenwahl in eigener Zeile: volle Spaltenbreite, links buendig mit Plan und Zyklus */
+@media(max-width:424px){.controls .week-nav{flex:1 1 100%}.week-nav .week-label{flex:1}}
 .tab-btn{padding:8px 15px;border-radius:999px;border:var(--bw) solid var(--ink);font-size:13px;font-weight:700;}
 .tab-btn.active{background:var(--head-accent);color:var(--ink);box-shadow:var(--sh-sm);}
 .tab-btn.inactive{background:var(--block-bg);color:var(--text);}
-.cycle-btn{padding:7px 0;min-width:32px;text-align:center;border-radius:999px;font-size:12px;font-weight:700;border:var(--bw) solid var(--ink);background:transparent;color:var(--ink);}
+.cycle-btn{height:30px;padding:0;min-width:30px;text-align:center;border-radius:999px;font-size:12px;font-weight:700;border:var(--bw) solid var(--ink);background:var(--block-bg);color:var(--ink);}
 /* Zyklen in EINER Zeile: die Nummern scrollen seitlich (beliebig viele), das "+" bleibt rechts stehen */
 .cycle-group{flex-wrap:nowrap;min-width:0;max-width:100%;}
 .cycle-strip{display:flex;gap:4px;align-items:center;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 4px 4px 1px;margin:-2px 0 -4px -1px;position:relative;}
@@ -121,6 +125,7 @@ button:disabled:active{transform:none;}
 .cycle-strip .cycle-btn{flex:0 0 auto;}
 /* iPhone-Breite: etwas schmaler, damit die 6 Standard-Zyklen samt "+" ohne Scrollen neben den Rex passen */
 @media(max-width:430px){.cycle-strip{gap:3px}.cycle-strip .cycle-btn{min-width:28px}}
+@media(max-width:380px){.cycle-strip{gap:2px}.cycle-lbl{margin-right:0}}
 .cycle-add{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--rex-lime);border:var(--bw) solid var(--ink);color:var(--ink);font-size:17px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;}
 .cycle-lbl{font-size:12px;font-weight:700;color:var(--ink);margin-right:2px;}
 .cycle-btn.active{background:var(--ink);color:var(--rex-cream);box-shadow:var(--sh-xs);}
@@ -155,6 +160,8 @@ button:disabled:active{transform:none;}
 .day-title{font-family:var(--rex-font-display);text-transform:uppercase;font-size:14px;letter-spacing:0;color:var(--ink);}
 .day-header{flex-wrap:wrap;row-gap:6px;}
 .day-header .day-title{flex:1 1 0;min-width:0;}
+/* Bricht der Titel um, dann nach "Tag B –" und nicht mitten im Schwerpunkt */
+.day-name{display:inline-block;}
 /* Volles ink ohne Deckkraft: auf Lila und Pink kaeme die Zeile sonst unter 4,5:1 */
 .day-focus{flex-basis:100%;font-family:var(--rex-font-sans);font-size:12px;font-weight:600;line-height:1.35;color:var(--ink);}
 .day-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
@@ -172,35 +179,42 @@ button:disabled:active{transform:none;}
 
 /* ===== Exercise rows (cream blocks) ===== */
 .ex-row{background:var(--block-bg);border:var(--bw) solid var(--ink);border-radius:var(--r-lg);padding:12px 14px;margin-bottom:10px;box-shadow:var(--sh-sm);}
-.ex-row-top{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+.ex-row-top{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;position:relative;}
 .cat-badge{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;border:2px solid var(--ink);color:var(--ink);white-space:nowrap;letter-spacing:0.4px;text-transform:uppercase;}
 /* Badge + Erledigt-Haken immer in eigener 2. Zeile (sonst stand ein kurzes "= Gleich" neben der Auswahl); leer = unsichtbar */
 .ex-status{flex-basis:100%;display:flex;align-items:center;gap:8px;}
 .ex-status:not(:has(.pbadge,.done-chip:not(.hidden),.once-chip)){display:none;}
 .once-chip{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;border:2px dashed var(--ink);background:var(--field-bg);color:var(--ink);white-space:nowrap;}
 .done-chip{width:22px;height:22px;border-radius:50%;background:var(--st-up);border:2px solid var(--ink);color:var(--ink);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
-.picker-wrap{flex:1;min-width:140px;position:relative;}
-.pick-btn{width:100%;min-height:42px;background:var(--field-bg);border:var(--bw) solid var(--ink);border-radius:var(--r-sm);color:var(--text-dim);font-size:14px;font-weight:500;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;}
+/* ohne position: die Aufklappliste richtet sich nach .ex-row-top und nutzt die volle Kartenbreite */
+.picker-wrap{flex:1;min-width:140px;}
+.pick-btn{width:100%;min-height:42px;background:var(--field-bg);border:var(--bw) solid var(--ink);border-radius:var(--r-sm);color:var(--text-dim);font-size:14px;font-weight:500;padding:8px 8px 8px 10px;display:flex;align-items:center;justify-content:space-between;gap:4px;text-align:left;}
 .pick-btn.has-val{color:var(--text);}
-.pick-btn-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
+/* Lange Namen brechen auf zwei Zeilen um statt abgeschnitten zu werden (sonst fehlte z. B. "(Panatta)") */
+.pick-btn-txt{flex:1;min-width:0;line-height:1.25;overflow-wrap:break-word;-webkit-hyphens:manual;hyphens:manual;}
 .pick-btn-arr{color:var(--text-dim);font-size:10px;flex-shrink:0;}
+/* iPhone SE/mini: "Adduktionsmaschine" passt sonst nicht neben das Badge und wuerde mitten im Wort getrennt */
+@media(max-width:380px){.ex-row-top{gap:6px}.cat-badge{letter-spacing:0;padding:3px 6px}.pick-btn{padding-left:8px}}
 .dropdown{position:absolute;left:0;right:0;z-index:200;background:var(--block-bg);border:var(--bw) solid var(--ink);border-radius:var(--r-md);box-shadow:var(--sh-drop);overflow:hidden;}
 .dropdown.anim{animation:dropIn var(--dur-drop) var(--ease);}
 .drop-search{padding:8px 8px 4px;}
 .drop-search input{width:100%;background:var(--field-bg);border:2px solid var(--ink);border-radius:var(--r-sm);color:var(--text);font-size:16px;padding:8px 10px;outline:none;}
 .drop-list{max-height:240px;overflow-y:auto;}
-.drop-opt{padding:11px 12px;font-size:14px;color:var(--text);cursor:pointer;border-bottom:1.5px solid var(--ink);}
+.drop-opt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px;font-size:14px;color:var(--text);cursor:pointer;border-bottom:1.5px solid var(--ink);}
 .drop-opt:last-child{border-bottom:none;}
 .drop-opt:hover,.drop-opt.hl{background:var(--accent);color:var(--ink);}
 .drop-opt.sel{font-weight:700;background:var(--accent);color:var(--ink);}
 .drop-empty-opt{color:var(--text-dim);}
-.drop-no-results{padding:10px 12px;color:var(--text-faint);font-size:12px;}
+.drop-no-results{padding:10px 12px;color:var(--text-dim);font-size:12px;}
 /* Empfehlungs-Stern wie Rexy: Gold-Scheibe mit ink-Rahmen und ink-Stern (gold allein ist auf Cream zu blass) */
-.rec-star{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin-left:6px;vertical-align:middle;border-radius:50%;background:var(--rex-gold);border:2px solid var(--ink);color:var(--ink);font-size:11px;line-height:1;}
+.rec-star{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:20px;height:20px;border-radius:50%;background:var(--rex-gold);border:2px solid var(--ink);color:var(--ink);font-size:11px;line-height:1;}
 .pbadge{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;border:2px solid var(--ink);color:var(--ink);white-space:nowrap;}
 .ex-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
 .sets-info{color:var(--text-mid);font-size:12px;}
 .inc-hint{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;border:2px solid var(--ink);background:var(--field-bg);color:var(--ink);font-size:11px;font-weight:700;white-space:nowrap;}
+/* Auto-Satz: eigene Zeile, Lime wie der +-Knopf (goldene Schrift auf Creme war mit 1,5:1 nicht lesbar) */
+.auto-chip{display:block;width:fit-content;margin-top:5px;padding:1px 8px;border-radius:999px;border:2px solid var(--ink);background:var(--rex-lime);color:var(--ink);font-size:11px;font-weight:700;white-space:nowrap;}
+.w-prev{color:var(--text-mid);font-size:12px;font-weight:500;white-space:nowrap;}
 .w-wrap{display:flex;align-items:center;gap:6px;}
 .w-label{color:var(--text);font-size:12px;background:var(--block-bg);border:2px solid var(--ink);border-radius:999px;padding:2px 8px;}
 .w-input{width:78px;background:var(--field-bg);border:var(--bw) solid var(--ink);border-radius:var(--r-sm);color:var(--text);font-size:16px;font-weight:700;padding:7px 8px;outline:none;}
@@ -208,12 +222,14 @@ button:disabled:active{transform:none;}
 .setting-row{display:flex;align-items:center;gap:7px;margin-bottom:8px;}
 .set-lbl{flex-shrink:0;cursor:default;width:30px;height:30px;border-radius:50%;background:var(--highlight);border:2px solid var(--ink);display:inline-flex;align-items:center;justify-content:center;font-size:14px;color:var(--ink);}
 .set-input{flex:1;min-width:0;background:var(--field-bg);border:var(--bw) solid var(--ink);border-radius:var(--r-sm);color:var(--text);font-size:16px;padding:7px 9px;outline:none;}
-.reps-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
-.rep-col{display:flex;flex-direction:column;align-items:center;gap:2px;}
+.set-input::placeholder{font-size:14px;color:var(--text-dim);opacity:1;}
+/* Eine Zeile bis 5 Saetze: Felder 48 px, bei 4-5 Saetzen schmaler; +/- immer auf Hoehe der Felder */
+.reps-row{display:flex;align-items:flex-start;gap:6px;}
+.rep-col{display:flex;flex-direction:column;align-items:center;gap:3px;flex:0 1 48px;min-width:0;}
 .rep-lbl{color:var(--text);font-size:10px;font-weight:600;}
-.rep-inp{width:48px;text-align:center;background:var(--field-bg);border:var(--bw) solid var(--ink);border-radius:var(--r-sm);color:var(--text);font-size:16px;font-weight:700;padding:8px 2px;outline:none;}
-.rep-prev{color:var(--text-dim);font-size:10px;font-weight:500;}
-.add-set-btn{width:38px;height:38px;border-radius:50%;background:var(--rex-lime);border:var(--bw) solid var(--ink);color:var(--ink);font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:var(--sh-xs);}
+.rep-inp{width:100%;text-align:center;background:var(--field-bg);border:var(--bw) solid var(--ink);border-radius:var(--r-sm);color:var(--text);font-size:16px;font-weight:700;padding:8px 2px;outline:none;}
+.rep-prev{color:var(--text-mid);font-size:12px;font-weight:500;}
+.add-set-btn{flex:0 0 38px;margin-top:16px;width:38px;height:38px;border-radius:50%;background:var(--rex-lime);border:var(--bw) solid var(--ink);color:var(--ink);font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:var(--sh-xs);}
 .phint{margin-top:8px;font-size:11px;color:var(--text-dim);}
 
 /* ===== Tips ===== */
@@ -240,6 +256,7 @@ button:disabled:active{transform:none;}
 .bk-sub{color:var(--ink);font-size:12px;line-height:1.6;margin-bottom:12px;}
 .bk-btn{background:var(--accent);border:var(--bw) solid var(--ink);border-radius:999px;color:var(--ink);font-size:13px;font-weight:700;padding:10px 16px;box-shadow:var(--sh-sm);}
 .bk-btn.bk-imp{background:var(--block-bg);margin-top:10px;}
+.bk-status:empty{display:none;}
 .bk-status{display:block;margin-top:10px;font-size:12px;font-weight:600;color:var(--ink);min-height:16px;}
 .ver-line{text-align:center;margin:14px 0 4px;font-size:12px;color:var(--text-dim);letter-spacing:0.3px;}
 .bk-ta{width:100%;margin-top:12px;background:var(--field-bg);border:var(--bw) solid var(--ink);border-radius:var(--r-sm);color:var(--text);font-size:16px;padding:8px 10px;outline:none;resize:vertical;}
@@ -250,6 +267,7 @@ button:disabled:active{transform:none;}
 .ov-bars{display:flex;align-items:flex-end;gap:4px;height:48px;}
 .ov-bar{flex:1;height:100%;border:2px solid var(--ink);border-radius:999px;background:var(--bar-empty);overflow:hidden;display:flex;align-items:flex-end;}
 .ov-bar-fill{width:100%;border-radius:999px;transition:height .3s;}
+.ov-ax{font-size:11px;color:var(--text-dim);}
 /* kg-Zugewinn als gruene Pill (Status immer als Flaeche mit ink-Text, wie Rexy) */
 .gain-pill{font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;border:2px solid var(--ink);background:var(--st-up);color:var(--ink);white-space:nowrap;}
 .hidden{display:none!important;}
@@ -1399,7 +1417,7 @@ function renderT(){
     const total=day.e.length;let done=0;day.e.forEach((ex,ei)=>{if(exDone(di,ei))done++});
     const dcol=DAYBG[di%4];
     // Titel = Schwerpunkt des Tages, darunter (nur neue Plaene) die Fokus-Zeile day.f
-    h+='<div class="day-card" style="background:'+dcol+'"><button class="day-header" onclick="toggleDay('+di+')"><span class="day-title">'+esc(day.l)+'</span><span class="day-right"><span class="day-count" id="dc-'+di+'" style="color:'+dcol+'">'+(done===total?'✓ ':'')+done+'/'+total+' Übungen</span><span class="day-chevron">'+(op?'▲':'▼')+'</span></span>'+(day.f?'<span class="day-focus">'+esc(day.f)+'</span>':'')+'</button>';
+    h+='<div class="day-card" style="background:'+dcol+'"><button class="day-header" onclick="toggleDay('+di+')"><span class="day-title">'+esc(day.l).replace(/^(.*? – )(.+)$/,'$1<span class="day-name">$2</span>')+'</span><span class="day-right"><span class="day-count" id="dc-'+di+'" style="color:'+dcol+'">'+(done===total?'✓ ':'')+done+'/'+total+' Übungen</span><span class="day-chevron">'+(op?'▲':'▼')+'</span></span>'+(day.f?'<span class="day-focus">'+esc(day.f)+'</span>':'')+'</button>';
     if(op){h+='<div class="day-body'+(S.animDay===di?' anim':'')+'">';day.e.forEach((ex,ei)=>{h+=renderEx(ex,ei,di)});h+='<div id="rm-'+di+'">'+rexDayHTML(di)+'</div></div>'}
     h+='</div>';
   });
@@ -1749,7 +1767,7 @@ function renderEx(ex,ei,di){
         tipH+='<div class="tip-panel">'+defH+'<div class="tip-note-lbl">&#9998; Deine Notiz:</div><textarea class="tip-ta" rows="4" id="'+tid+'" placeholder="Eigene Notiz zu dieser Übung…" oninput="S.tipDraft[\''+slotKey+'\']=this.value">'+esc(S.tipDraft[slotKey]!==undefined?S.tipDraft[slotKey]:(hasNote?stored:''))+'</textarea><div class="tip-acts"><button class="tip-save" onclick="savTip(\''+tk+'\',\''+tid+'\',\''+slotKey+'\')">Speichern</button><button class="tip-cancel" onclick="canTip(\''+slotKey+'\')">Abbrechen</button>'+(hasNote?'<button class="tip-reset" onclick="resTip(\''+tk+'\',\''+slotKey+'\')">&#8634; Notiz löschen</button>':'')+'</div></div>';
       }else{
         const noteH=hasNote?'<div class="tip-note"><div class="tip-note-lbl">&#9998; Deine Notiz:</div><p class="tip-text">'+esc(stored)+'</p></div>':'';
-        const emptyH=(!defTip&&!hasNote)?'<p class="tip-text"><span style="color:var(--text-faint)">Noch kein Tipp.</span></p>':'';
+        const emptyH=(!defTip&&!hasNote)?'<p class="tip-text"><span style="color:var(--text-dim)">Noch kein Tipp.</span></p>':'';
         tipH+='<div class="tip-panel">'+defH+noteH+emptyH+'<button class="tip-edit-btn" onclick="edTip(\''+slotKey+'\')">&#9998; '+(hasNote?'Notiz bearbeiten':'Notiz hinzufügen')+'</button></div>';
       }
     }
@@ -1771,7 +1789,7 @@ function renderEx(ex,ei,di){
   if(ms<5)rh+='<button class="add-set-btn nb-shadow" onclick="addSet('+di+','+ei+')">+</button>';
 
   const incH=incCand(st)?'<span class="inc-hint'+(incDue(st)?'':' hidden')+'" id="ih-'+di+'-'+ei+'">'+(st.inv?'▼ Hilfe senken':'▲ Gewicht steigern')+'</span>':'';
-  const autoLabel=autoTriggered?'<span style="color:var(--rex-gold);font-size:10px;margin-left:6px">⚡ +1 Satz (3 Wo. kein Fortschritt)</span>':'';
+  const autoLabel=autoTriggered?'<span class="auto-chip">+1 Satz (3 Wo. kein Fortschritt)</span>':'';
 
   let fil=0;for(let i=0;i<ms;i++){const v=reps[i];if(v!==''&&v!=null&&parseInt(v)>0)fil++}
   const doneAll=!!cur.exercise&&fil>=ms;
@@ -1783,7 +1801,7 @@ function renderEx(ex,ei,di){
   let setH='';
   if(cur.exercise){
     const sv=S.data['set__ex__'+cur.exercise]||'';
-    setH='<div class="setting-row"><span class="set-lbl" title="Deine Maschinen-Einstellung – wird pro Übung gespeichert und jede Woche angezeigt">⚙</span><input class="set-input" type="text" value="'+esc(sv)+'" placeholder="Meine Einstellung (z. B. Sitz 4, Lehne 2)" oninput="updSetting('+di+','+ei+',this.value)"/></div>';
+    setH='<div class="setting-row"><span class="set-lbl" title="Deine Maschinen-Einstellung – wird pro Übung gespeichert und jede Woche angezeigt">⚙</span><input class="set-input" type="text" value="'+esc(sv)+'" placeholder="Meine Einstellung, z. B. Sitz 4" oninput="updSetting('+di+','+ei+',this.value)"/></div>';
   }
 
   return '<div class="ex-row">'
@@ -1794,7 +1812,7 @@ function renderEx(ex,ei,di){
     +'<span class="pick-btn-arr">'+(dropOpen?'▲':'▼')+'</span></button>'+dh+'</div>'
     +'<div class="ex-status"><span id="pb-'+di+'-'+ei+'" style="display:contents">'+pbadge(p,st.inv)+'</span>'+doneChip+onceChip+'</div></div>'
     +'<div class="ex-meta"><span class="sets-info">'+ms+' Sätze · <span style="color:var(--text)">'+ex.r[0]+'–'+ex.r[1]+' Reps</span>'+incH+autoLabel+'</span>'
-    +'<div class="w-wrap"><span class="w-label"'+(st.inv?' title="Gegengewicht der Maschine – weniger Hilfe bedeutet mehr eigene Kraft"':'')+'>'+(st.inv?'Hilfe:':'Gewicht:')+'</span><input class="w-input" type="text" value="'+esc(cur.weight||'')+'" placeholder="kg" oninput="updW('+di+','+ei+',this.value)"/>'+(prv.weight?'<span style="color:var(--text-faint);font-size:11px" title="Letzter Eintrag dieser Übung'+(srcL?': '+esc(srcL):'')+'">(zuletzt '+esc(prv.weight)+')</span>':'')+'</div></div>'
+    +'<div class="w-wrap"><span class="w-label"'+(st.inv?' title="Gegengewicht der Maschine – weniger Hilfe bedeutet mehr eigene Kraft"':'')+'>'+(st.inv?'Hilfe:':'Gewicht:')+'</span><input class="w-input" type="text" value="'+esc(cur.weight||'')+'" placeholder="kg" oninput="updW('+di+','+ei+',this.value)"/>'+(prv.weight?'<span class="w-prev" title="Letzter Eintrag dieser Übung'+(srcL?': '+esc(srcL):'')+'">(zuletzt '+esc(prv.weight)+')</span>':'')+'</div></div>'
     +setH
     +'<div class="reps-row">'+rh+'</div>'+hint+tipH+'</div>';
 }
@@ -1829,8 +1847,8 @@ function renderOv(){
       const gainTxt=gain&&gain>0?(inv?'−'+gain.toFixed(1)+' kg Hilfe':'+'+gain.toFixed(1)+' kg'):'';
       // Hinweiszeile UNTER den Balken (auf dem iPhone gibt es keinen Hover-Tooltip)
       const prevNames=name?[...new Set(filled.filter(x=>x.name&&!isSame(x)).map(x=>x.name===name?x.rr.replace('-','–')+' Wdh.':x.name))]:[];
-      const swapNote=(prevNames.length?'<div style="font-size:10px;color:var(--text-faint);margin-top:3px">Davor: '+esc(prevNames.join(', '))+' (grau, nicht eingerechnet)</div>':'')
-        +(inv&&filled.length?'<div style="font-size:10px;color:var(--text-faint);margin-top:3px">Weniger Hilfe = mehr Kraft (höherer Balken)</div>':'');
+      const swapNote=(prevNames.length?'<div class="ov-ax" style="margin-top:3px">Davor: '+esc(prevNames.join(', '))+' (grau, nicht eingerechnet)</div>':'')
+        +(inv&&filled.length?'<div class="ov-ax" style="margin-top:3px">Weniger Hilfe = mehr Kraft (höherer Balken)</div>':'');
       const bars=nums.map((v,i)=>{
         const isCur=(i+1)===S.week;
         const other=!!(ws[i].name&&name&&!isSame(ws[i]));
@@ -1839,7 +1857,7 @@ function renderOv(){
         const hPct=has?Math.max(8,Math.round(score(v)/mx*100)):0;
         return '<div class="ov-bar" title="W'+(i+1)+': '+(has?v:'–')+(inv?' kg Hilfe':' kg')+(ws[i].name?' · '+ws[i].name:'')+'"><div class="ov-bar-fill" style="height:'+hPct+'%;background:'+(has?fillCol:'transparent')+'"></div></div>';
       }).join('');
-      h+='<div class="ov-ex"><div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:12px"><span style="font-weight:700;color:var(--text)">'+(name?esc(name):'<span style="color:var(--text-faint)">—</span>')+'</span><div style="display:flex;gap:12px;align-items:center"><span style="color:var(--text-mid);font-size:11px">'+esc(ex.c)+'</span>'+(gainTxt?'<span class="gain-pill">'+gainTxt+'</span>':'')+'</div></div><div class="ov-bars">'+bars+'</div><div style="display:flex;justify-content:space-between;margin-top:4px"><span style="font-size:10px;color:var(--text-faint)">W1</span><span style="font-size:10px;color:var(--text-faint)">W12</span></div>'+(sameEx.length?'<div style="font-size:11px;color:var(--text-dim);margin-top:4px">Start: <b style="color:var(--text)">'+sameEx[0].wt+' kg</b>'+(sameEx.length>1?' · Aktuell: <b style="color:var(--text)">'+sameEx[sameEx.length-1].wt+' kg</b>':'')+'</div>':'')+swapNote+'</div>';
+      h+='<div class="ov-ex"><div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:12px"><span style="font-weight:700;color:var(--text)">'+(name?esc(name):'<span style="color:var(--text-faint)">—</span>')+'</span><div style="display:flex;gap:12px;align-items:center"><span style="color:var(--text-mid);font-size:11px">'+esc(ex.c)+'</span>'+(gainTxt?'<span class="gain-pill">'+gainTxt+'</span>':'')+'</div></div><div class="ov-bars">'+bars+'</div><div style="display:flex;justify-content:space-between;margin-top:4px"><span class="ov-ax">W1</span><span class="ov-ax">W12</span></div>'+(sameEx.length?'<div style="font-size:11px;color:var(--text-dim);margin-top:4px">Start: <b style="color:var(--text)">'+sameEx[0].wt+' kg</b>'+(sameEx.length>1?' · Aktuell: <b style="color:var(--text)">'+sameEx[sameEx.length-1].wt+' kg</b>':'')+'</div>':'')+swapNote+'</div>';
     });
     h+='</div>';
   });
@@ -2109,7 +2127,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeWeekPick();clo
 // weiter die alte Datei an, wird es beim naechsten Start einfach wieder versucht.
 // Die Zaehlung liegt in sessionStorage, damit ein hartnaeckiger Cache nicht endlos neu laedt,
 // der naechste App-Start es aber erneut probiert. Daten in peach_v4 bleiben unberuehrt.
-const BUILD_ID='2026-12-05-01';
+const BUILD_ID='2026-12-22-01';
 let verLastCheck=0,verReloading=false;
 function checkUpdate(){
   const now=Date.now();

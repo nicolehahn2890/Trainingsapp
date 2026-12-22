@@ -121,11 +121,11 @@ Rexy ordnet Sanduhr die Zielfarbe Gelb zu; der App-Akzent bleibt bewusst Rex-Pin
   Fokus-Zeile unter dem Tagesnamen in vollem ink (mit opacity .78 kam sie auf Lila/Pink unter 4,5:1), Kategorie-Farben
   CC mit den Rexy-Werten, Empfehlungs-Stern
   als Gold-Scheibe mit ink-Rahmen (.rec-star, steht HINTER dem Namen — Tests pruefen startsWith),
-  Vorwerte unter den Rep-Feldern --text-dim, Rep-Feld 48px, Picker min. 42px, Zahnrad-Scheibe 30px,
+  Vorwerte unter den Rep-Feldern 12px --text-mid, Rep-Feld 48px (bei 4-5 Saetzen schmaler), Picker min. 42px, Zahnrad-Scheibe 30px,
   +-Zeichen 20px (Knopf bleibt 38px), Uebungszeilen --sh-sm, kg-Zugewinn als gruene Pill (.gain-pill),
   "Aktuell" in ink.
-  Picker-Text bewusst 500 statt Rexy 700: fett wurden mehr Uebungsnamen abgeschnitten (37 von 142 bei
-  390 px sind es mit und ohne 500 — vorbestehend, das Feld teilt sich die Zeile mit dem Badge).
+  Picker-Text bewusst 500 statt Rexy 700 (das Feld teilt sich die Zeile mit dem Badge). Lange Namen brechen seit
+  22.12.2026 um — NIE wieder nowrap/ellipsis, sonst fehlt der Hersteller.
 - Bewusst NICHT uebernommen (App-Inhalt, Wuensche von Rexi): Badge-Texte ("↑ Gewicht" statt "Mehr
   Gewicht"), Badge-Groesse 12px, Wochen-Label "W 4 / 12", Tagestitel 14px, Disabled-Stil der Wochen-
   pfeile (Tests klicken ueber Woche 1/12 hinaus). Gruene TEXTE gibt es nicht mehr (Zugewinn = gruene
@@ -1091,6 +1091,20 @@ dort, Rexi vorher fragen. references/ NIE ins Repo kopieren.
 ---
 
 ## Aenderungs-Historie (Kurzfassung, neueste zuerst)
+
+NEU. **Design-Feinschliff: Lesbarkeit + Ausrichtung (22.12.2026, Version 2026-12-22-01).** Auftrag: Design-
+   Schwaechen suchen, an den Funktionen NICHTS aendern. Nur CSS und Darstellung in renderT/renderEx/renderOv:
+   (1) Uebungsnamen brechen auf mehrere Zeilen um statt abgeschnitten zu werden (45 von 147 waren bei 390 px
+   gekuerzt, oft genau "(Panatta)"/"(Precor)"). (2) Aufklappliste nutzt die volle Kartenbreite (.ex-row-top traegt
+   position:relative, .picker-wrap NICHT), Stern rechts in derselben Zeile. (3) "(zuletzt xx)" (.w-prev) und Vorwerte
+   unter den Rep-Feldern 12px --text-mid. (4) Auto-Satz-Hinweis als Lime-Pill in eigener Zeile (.auto-chip, ohne
+   Blitz; goldene Schrift hatte 1,5:1). (5) Rep-Felder + "+"/"−" immer in EINER Zeile, auch bei 4-5 Saetzen (Felder
+   48px, werden bei Platzmangel schmaler), Knoepfe auf Hoehe der Felder. (6) Fokus-Ring an Eingabefeldern direkt
+   am Rahmen (verdeckte Satz-Nummer und Vorwert). (7) Tagestitel bricht nach "Tag B –" um (.day-name).
+   (8) Kopf: Wochenwahl bis 424 px ueber die volle Spalte, Zyklus-Knoepfe rund und creme; Rex unveraendert.
+   (9) Platzhalter "Meine Einstellung, z. B. Sitz 4" (passt ins Feld), W1/W12 lesbarer, keine Leerflaeche im Backup.
+   Vorher/Nachher ueber 180 Ansichten: Texte, Werte, Farben und Aktionen gleich, gespeicherte Daten gleich.
+   Neuer Test tests/design-lesbarkeit.test.js.
 
 NEU. **B-Stance in vier Varianten (05.12.2026, Version 2026-12-05-01).** Wunsch: B-Stance unterscheiden nach
    RDL Maschine, Belt Squat, KH und LH, der allgemeine Eintrag raus, seine Werte waren an der RDL Maschine.
