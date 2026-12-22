@@ -68,7 +68,7 @@ auf main einmalig eine Sicherheitsfreigabe verlangen; dann kurz bestaetigen lass
   Der runde Sonne/Mond-Button, applyTheme()/toggleTheme(), der Key peach_theme, der
   theme-color-Wechsel und der theme-State wurden komplett entfernt. NIEMALS wieder einen
   .light/.dark-Branch oder Theme-Umschalter einbauen.
-- Design-Sprache: flache, knallige Farb-BLOECKE auf hellem Hintergrund (Designsystem: Lavendel;
+- Design-Sprache: flache, knallige Farb-BLOECKE auf hellem Hintergrund (Basis-Tokens: Lavendel;
   App seit 23.10.2026: Rex-Hellrosa, siehe App-Ebene "Rex"), fast-schwarze INK-Rahmen ueberall,
   harte Offset-Schatten OHNE Blur, dicke 2,5px-Rahmen, runde Pills. KEIN Verlauf (gradient),
   KEIN Glow, KEIN Blur.
@@ -86,8 +86,15 @@ auf main einmalig eine Sicherheitsfreigabe verlangen; dann kurz bestaetigen lass
 - Badges (.cat-badge Kategorie, .pbadge Fortschritt): 12px (von 10px erhoeht — Lesbarkeit).
 
 ### App-Ebene "Rex" (Maskottchen, seit 23.10.2026) — Designsystem bleibt Basis
-Ausdruecklicher Wunsch: Das Peach-Designsystem (Neobrutalism, Claude-Design-Projekt "Peach Project -
-Neobrutalism") wird NICHT angefasst und bleibt die Grundlage. Nur die App bekommt den RECHTEN Rex
+Das Peach-Designsystem ist das claude.ai-Artefakt "Peach Project - Neobrutalism". Bis 22.12.2026 durfte es NICHT
+angefasst werden; seitdem ist es auf ausdruecklichen Wunsch auf App-Stand: Die Basis-Tokens (colors/typography/
+spacing.css) sind UNVERAENDERT, die App-Ebene "Rex" steht dort als tokens/rex.css (Werte = :root dieser App), dazu
+umgestellte Bausteine, neue (Wordmark, HintPill, OverviewBars, RexMoment), Kopf voll/kompakt, Beispiel-App, README.
+- Aendert sich in der App etwas an Farben, Rollen, Schriften, Kopf oder Bausteinen: der Nutzerin anbieten, das
+  Designsystem nachzuziehen (nicht ungefragt). _ds_bundle.js dort wird aus den .jsx gebaut, nie von Hand aendern.
+- Der Knopf "Finish setting up" auf der Artefakt-Seite ist nicht rueckgaengig zu machen — nur auf ihren Wunsch.
+- "Rexy - Neobrutalism" ist ein ANDERES System (Gymcreator) und bleibt unberuehrt.
+Wunsch vom 23.10.2026: Die App bekommt den RECHTEN Rex
 aus Florians Motiv ("Sanduhr": schmale Taille, Victory-Geste) als Maskottchen und den Look des Rexy-
 Systems (Artefakt "Rexy - Neobrutalism", Gymcreator) — Wunsch: "stimmig zu 100 % mit dem Artefakt".
 Bis Version -03 stand dort der mittlere Apfel-Rex — Verwechslung, gemeint war immer der Sanduhr-Rex.
@@ -196,7 +203,7 @@ Ink (Rahmen / Schatten / Text auf Bloecken): --ink #181016
 Bright-Palette: --peach #F4A45E (Primaer), --pink #F18FB6, --lilac #B49DF2 (Header),
   --lime #B6DD57, --sky #8CCBE8, --yellow #F5CB44, --cream #FBF3E7
 Seite: --bg #E9DEF8 (Lavendel). Felder: weiss #FFF mit Ink-Rahmen.
-"(Primaer)", "(Header)" und "Lavendel" beschreiben das DESIGNSYSTEM. Die App nutzt von den Basis-Farben seit
+"(Primaer)", "(Header)" und "Lavendel" beschreiben die BASIS-Tokens. Die App nutzt von den Basis-Farben seit
   Version -07 nur noch --ink, die Text-Rampe, --field-bg und --scrim. Kopf, Seite, Bloecke (--block-bg),
   Akzent, Status, Stern und alle Tage kommen aus der App-Ebene "Rex"; --peach, --pink, --lilac, --lime, --sky,
   --yellow, --cream, --surface, --drop-bg, --gold, --green, --bg, --focus, --cat-* und --prog-* sind ungenutzt.
@@ -230,8 +237,8 @@ Designsystem-Tokens --prog-* (#6FC36A / #5EA8E0 / #F5CB44 / #EC6A6A) bleiben unv
 Logo (seit 23.10.2026): Wortmarke wie im Rexy-System — "PEACH" (ohne "Project", Wunsch) als gelbes
   Schild (.wordmark: Bowlby One SC 20px, letter-spacing 0, --rex-yellow, 3px ink-Rahmen --bw-bold, --r-sm,
   pinker Druckversatz --sh-pop 5px), darunter der Sanduhr-Rex als Kachel (siehe App-Ebene). Die Unterzeile
-  "Trainings-App" ist weg. Der Pixel-Pfirsich (16x16-SVG) ist aus der App raus, bleibt aber im
-  Designsystem (assets/peach-logo.svg).
+  "Trainings-App" ist weg. Der Pixel-Pfirsich (16x16-SVG) ist aus der App raus und steht im
+  Designsystem nur noch als frueheres Logo (assets/peach-logo.svg).
 Favicon: Pfirsich-Emoji als SVG-Data-URI im <head> (unveraendert; Rexy wuerde es aus dem App-Icon
   verkleinern — nur auf Wunsch aendern).
 App-Name ausserhalb der Wortmarke weiter "Peach Project": <title> "Peach Project – Trainings-App"
@@ -1104,6 +1111,9 @@ dort, Rexi vorher fragen. references/ NIE ins Repo kopieren.
 
 ## Aenderungs-Historie (Kurzfassung, neueste zuerst)
 
+NEU. **Designsystem auf App-Stand (22.12.2026, keine neue App-Version).** Wunsch: "das design system aktualisieren".
+   Artefakt "Peach Project - Neobrutalism" beschrieb noch die Fassung vor Rex (Lavendel, lila Kopf, Archivo Black,
+   Pixel-Pfirsich, 3 Zyklen). Jetzt wie Version 2026-12-22-02, siehe App-Ebene "Rex". An der App nichts geaendert.
 NEU. **Kompakter Kopf + deutliche Balken (22.12.2026, Version 2026-12-22-02).** Wunsch nach dem Design-Feinschliff:
    (1) Kopf wird beim Scrollen zu einer Zeile (193 -> 56 px, 137 px mehr Platz fuer die Uebungen), (2) Balken der
    Uebersicht als Ausschnitt statt ab 0 kg, vorher sahen 130 und 140 kg gleich hoch aus. Nur Darstellung: 180
