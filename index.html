@@ -95,12 +95,28 @@ input:focus-visible,textarea:focus-visible{outline-offset:-1px;}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
 
 /* ===== Header (solid block, --header-bg) ===== */
-#header{background:var(--header-bg);padding:13px 16px 11px;border-bottom:var(--bw) solid var(--ink);position:sticky;top:0;z-index:50;box-shadow:var(--sh-header);--text:#181016;--text-dim:#5E4C55;--field-bg:#FFF;--on-accent:#181016;}
+#header{background:var(--header-bg);padding:13px 16px 11px;border-bottom:var(--bw) solid var(--ink);position:sticky;top:calc(-1*var(--hdr-off,0px));z-index:50;box-shadow:var(--sh-header);--text:#181016;--text-dim:#5E4C55;--field-bg:#FFF;--on-accent:#181016;}
 .header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px;}
 .header-right{display:flex;gap:6px;align-items:center;}
+/* Kompakter Kopf beim Scrollen (syncHdr setzt .compact): eine Zeile mit Tabs + Wochenwahl. Der volle Kopf
+   scrollt normal weg; --hdr-off = Hoehe voll minus kompakt. Der gleich grosse Abstand unten haelt die
+   Seitenhoehe konstant, deshalb springt der Inhalt nicht. Zyklus/Tage nur unsichtbar (nicht display:none),
+   damit die seitlich gescrollte Zyklus-Leiste ihre Position behaelt. */
+#header.compact{top:0;margin-bottom:var(--hdr-off,0px);display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:8px;padding-bottom:8px;}
+#header.compact .header-top{margin-bottom:0;animation:hdrIn var(--dur-anim) var(--ease);}
+#header.compact .header-main{animation:hdrIn var(--dur-anim) var(--ease);}
+#header.compact .wordmark,#header.compact .hdr-rex{display:none;}
+#header.compact .plan-group,#header.compact .cycle-group{position:absolute;top:0;left:0;width:60px;visibility:hidden;}
+#header.compact .controls{flex-wrap:nowrap;}
+#header.compact .week-nav{gap:4px;}
+#header.compact .week-label{white-space:nowrap;}
+#header.compact .week-pick{top:calc(100% + 18px);}
+@keyframes hdrIn{from{transform:translateY(-5px)}to{transform:translateY(0)}}
 /* Wortmarke wie im Rexy-System: gelbes Schild, 3px ink-Rahmen, pinker Druckversatz */
 .wordmark{display:inline-block;font-family:var(--rex-font-display);font-size:20px;line-height:1;letter-spacing:0;text-transform:uppercase;color:var(--ink);background:var(--rex-yellow);border:var(--bw-bold) solid var(--ink);border-radius:var(--r-sm);box-shadow:var(--sh-pop);padding:7px 11px;white-space:nowrap;}
-@media(max-width:430px){.tab-btn{padding:8px 12px}}
+@media(max-width:430px){.tab-btn{padding:8px 12px}#header.compact .tab-btn{padding:8px 10px}}
+@media(max-width:380px){#header.compact .tab-btn{padding:8px 9px}#header.compact .week-label{padding:6px 7px}}
+@media(max-width:360px){#header.compact{padding-left:10px;padding-right:10px}#header.compact .header-right{gap:4px}#header.compact .tab-btn{padding:8px 5px;font-size:12px}#header.compact .week-nav{gap:3px}#header.compact .week-label{padding:6px 5px;font-size:12px}}
 /* Darunter: Sanduhr-Rex links als gerahmte Comic-Kachel (Flos Hintergrund, wie Rexy), rechts die Bedienung */
 .header-main{display:flex;align-items:center;gap:10px;}
 /* Schmale iPhones: Bedienung in 3 Zeilen -> Kachel fuellt die Spalte (112 px); ab 425 px reichen 2 Zeilen -> 84 px */
@@ -1817,8 +1833,17 @@ function renderEx(ex,ei,di){
     +'<div class="reps-row">'+rh+'</div>'+hint+tipH+'</div>';
 }
 
+// Balkenhoehe der Uebersicht in %: Ausschnitt statt ab 0 kg — sonst sehen 130 und 140 kg gleich aus.
+// Beste Woche = 100 %, schwaechste = mind. 25 %. Der Ausschnitt ist nie kleiner als 15 % des hoechsten
+// Gewichts, damit 1 kg mehr bei 130 kg nicht wie ein Riesensprung wirkt. Massgeblich ist nur die aktuelle
+// Uebung (vals); graue Wochen mit anderer Uebung werden oben/unten gekappt. inv = Hilfe: weniger ist besser.
+function ovScale(vals,inv){
+  const hi=Math.max(...vals),lo=Math.min(...vals),span=Math.max(hi-lo,hi*0.15);
+  return v=>{const t=span>0?(inv?lo+span-v:v-hi+span)/span:1;return t<0?12:Math.round(25+75*Math.min(1,t))};
+}
+
 function renderOv(){
-  const pl=plan();let h='<h2 class="ov-title">Fortschritts-Übersicht</h2><p class="ov-sub">Gewichtsentwicklung pro Übung über alle 12 Wochen.</p>';
+  const pl=plan();let h='<h2 class="ov-title">Fortschritts-Übersicht</h2><p class="ov-sub">Gewichtsentwicklung pro Übung über alle 12 Wochen. Die Balken beginnen nicht bei 0 kg, damit du Unterschiede siehst.</p>';
   pl.forEach((day,di)=>{
     const dcol=DAYBG[di%4];
     h+='<div class="ov-day"><div class="ov-day-lbl" style="background:'+dcol+'">'+esc(day.l)+'</div>';
@@ -1828,7 +1853,7 @@ function renderOv(){
       const prr=ex.r[0]+'-'+ex.r[1];
       // has: Woche hat ein Gewicht — bei assistierten Uebungen zaehlt auch 0 kg Hilfe (hoechster Balken)
       const ws=Array.from({length:12},(_,i)=>{const d=slotEntry(i+1,di,ei)||{},a=isAssist(d.exercise),wt=parseWeight(d.weight)||0;return{w:i+1,name:d.exercise||'',rr:d.r0||prr,wt:wt,has:wt>0||(a&&!!weightBounds(d.weight))}});
-      const filled=ws.filter(x=>x.has),nums=ws.map(x=>x.wt),mx=Math.max(...nums,1);
+      const filled=ws.filter(x=>x.has),nums=ws.map(x=>x.wt);
       // Angezeigt wird die ZULETZT trainierte Uebung dieses Platzes. Wurde die Uebung
       // im Zyklus gewechselt, darf der kg-Zugewinn NICHT ueber beide Uebungen gerechnet
       // werden (60 kg Langhantel -> 100 kg Maschine sind keine +40 kg Fortschritt).
@@ -1840,8 +1865,7 @@ function renderOv(){
       // Assistierte Uebung: Fortschritt heisst WENIGER Gegengewicht, also dreht sich
       // sowohl die kg-Bilanz als auch die Balkenhoehe um (niedrige Hilfe = hoher Balken).
       const inv=isAssist(name);
-      const mn=filled.length?Math.min(...filled.map(x=>x.wt)):0;
-      const score=v=>inv?(mx+mn-v):v;
+      const hOf=ovScale(sameEx.map(x=>x.wt),inv);
       const col=CC[ex.c]||'#aaa';
       const gain=sameEx.length>=2?(inv?sameEx[0].wt-sameEx[sameEx.length-1].wt:sameEx[sameEx.length-1].wt-sameEx[0].wt):null;
       const gainTxt=gain&&gain>0?(inv?'−'+gain.toFixed(1)+' kg Hilfe':'+'+gain.toFixed(1)+' kg'):'';
@@ -1854,7 +1878,7 @@ function renderOv(){
         const other=!!(ws[i].name&&name&&!isSame(ws[i]));
         const fillCol=other?'var(--text-ghost)':(isCur?'var(--accent)':'var(--bar-past)');
         const has=ws[i].has;
-        const hPct=has?Math.max(8,Math.round(score(v)/mx*100)):0;
+        const hPct=has?hOf(v):0;
         return '<div class="ov-bar" title="W'+(i+1)+': '+(has?v:'–')+(inv?' kg Hilfe':' kg')+(ws[i].name?' · '+ws[i].name:'')+'"><div class="ov-bar-fill" style="height:'+hPct+'%;background:'+(has?fillCol:'transparent')+'"></div></div>';
       }).join('');
       h+='<div class="ov-ex"><div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:12px"><span style="font-weight:700;color:var(--text)">'+(name?esc(name):'<span style="color:var(--text-faint)">—</span>')+'</span><div style="display:flex;gap:12px;align-items:center"><span style="color:var(--text-mid);font-size:11px">'+esc(ex.c)+'</span>'+(gainTxt?'<span class="gain-pill">'+gainTxt+'</span>':'')+'</div></div><div class="ov-bars">'+bars+'</div><div style="display:flex;justify-content:space-between;margin-top:4px"><span class="ov-ax">W1</span><span class="ov-ax">W12</span></div>'+(sameEx.length?'<div style="font-size:11px;color:var(--text-dim);margin-top:4px">Start: <b style="color:var(--text)">'+sameEx[0].wt+' kg</b>'+(sameEx.length>1?' · Aktuell: <b style="color:var(--text)">'+sameEx[sameEx.length-1].wt+' kg</b>':'')+'</div>':'')+swapNote+'</div>';
@@ -2112,6 +2136,24 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeWeekPick();closeSheet()}});
 
+// KOMPAKTER KOPF: ab hdrOff Pixel Scrollweg nur noch eine Zeile (Tabs + Wochenwahl), siehe #header.compact.
+// Nur Klasse + CSS-Variable, kein render. Gemessen wird beim Start, nach dem Laden der Schriften und bei
+// neuer Fensterbreite (NICHT bei jedem resize: iOS meldet auch das Ein-/Ausblenden der Adresszeile).
+const hdr=document.getElementById('header');
+let hdrOff=0,hdrW=0;
+function syncHdr(){hdr.classList.toggle('compact',hdrOff>0&&window.scrollY>=hdrOff)}
+function measureHdr(){
+  hdrW=window.innerWidth;
+  hdr.classList.remove('compact');const full=hdr.offsetHeight;
+  hdr.style.marginBottom=full+'px'; // Seite waehrend der Messung nie kuerzer, sonst springt die Scrollposition
+  hdr.classList.add('compact');hdrOff=Math.max(0,full-hdr.offsetHeight);
+  hdr.style.marginBottom='';hdr.style.setProperty('--hdr-off',hdrOff+'px');
+  syncHdr();
+}
+window.addEventListener('scroll',syncHdr,{passive:true});
+window.addEventListener('resize',()=>{if(window.innerWidth!==hdrW)measureHdr()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measureHdr);
+
 // AUTO-UPDATE gegen den iOS-Webapp-Cache. BUILD_ID bei JEDEM Deploy hochzaehlen (Regel 10).
 //
 // Warum ausgerechnet so — zwei Anlaeufe sind vorher gescheitert:
@@ -2127,7 +2169,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeWeekPick();clo
 // weiter die alte Datei an, wird es beim naechsten Start einfach wieder versucht.
 // Die Zaehlung liegt in sessionStorage, damit ein hartnaeckiger Cache nicht endlos neu laedt,
 // der naechste App-Start es aber erneut probiert. Daten in peach_v4 bleiben unberuehrt.
-const BUILD_ID='2026-12-22-01';
+const BUILD_ID='2026-12-22-02';
 let verLastCheck=0,verReloading=false;
 function checkUpdate(){
   const now=Date.now();
@@ -2154,6 +2196,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 if(loadFailed)saveWarn('Gespeicherte Daten konnten nicht gelesen werden – bitte ein Backup einspielen.');
 syncPt();
 render();
+measureHdr();
 checkUpdate();
 </script>
 </body>

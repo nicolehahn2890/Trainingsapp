@@ -144,7 +144,14 @@ Rexy ordnet Sanduhr die Zielfarbe Gelb zu; der App-Akzent bleibt bewusst Rex-Pin
   (.hdr-rex: --bw ink-Rahmen, --r-md, --sh-sm, object-fit cover, Fallback --rex-yellow), rechts die
   Bedienung (.controls: Plan-Pills, Wochenwahl, Zyklus). Kachelhoehe 112 px (Bedienung in 3 Zeilen), 104 px
   bis 380 px Breite (sonst passt die Zyklus-Zeile nicht daneben), 84 px ab 425 px (2 Zeilen); ab 600 px
-  eine Zeile. Kopfhoehe 196-198 px auf 375/390 px — wie vor dem Umbau.
+  eine Zeile. Kopfhoehe 193 px auf 375/390 px (160 px ab 425 px).
+- Kompakter Kopf beim Scrollen (seit 22.12.2026, Version -02, Wunsch): der volle Kopf scrollt normal weg, dann bleibt
+  EINE Zeile (56 px) mit den Tabs + Wochenwahl oben stehen (#header.compact). Rex, Wortmarke, 3/4 Tage und Zyklus
+  stehen nur im vollen Kopf — ganz nach oben scrollen. syncHdr() setzt nur die Klasse (KEIN render), measureHdr()
+  misst --hdr-off (Hoehe voll minus kompakt). Der Abstand unten (margin-bottom: --hdr-off) haelt die Seitenhoehe
+  konstant — ohne ihn springt der Inhalt oder der Kopf flackert am Seitenende. Tage/Zyklus im kompakten Zustand
+  visibility:hidden + 60 px Breite statt display:none, sonst verliert die Zyklus-Leiste ihre Scrollposition.
+  Tests, die auf Tage/Zyklus klicken, muessen vorher nach oben scrollen (Helfer oben() in flex-woche/gesamtcheck).
 - Rex-Momente (seit Version -07, Wunsch: Reaktionen aus dem Marketing-Kit): wie Rexy RexMoment (mood) —
   .rex-moment = Block mit ink-Rahmen, --r-lg, --sh-card, Reaktion 64 px links (alt leer), Titel Bowlby One SC
   16px, ein Satz Inter 14px/500. Hoechstens EINER pro Ansicht — einzige Ausnahme Woche 12 (siehe 1.). Nur an
@@ -493,6 +500,7 @@ refreshProg(di,ei)      Zieht Badge (#pb-di-ei), Herkunftszeile (#ph-di-ei), Ste
 weekStats()             {tot,imp,pct} der aktuellen Woche, auf Basis von exState
 refreshWeekBar()        Schreibt weekStats() in #wp-box/#wp-pct/#wp-bar/#wp-sub (Block existiert
                         immer, ist bei tot=0 nur .hidden)
+measureHdr()/syncHdr()  Kompakter Kopf beim Scrollen (siehe App-Ebene "Rex", Platzierung)
 flashView()             Sanfter Einblend-Effekt der aktiven Ansicht (Tab-/Zyklus-/Wochen-Wechsel)
 saveUI()                Merkt die aktuelle Position (view/week/cy/openDays) im Key peach_ui. Wird in
                         setView/setCycle/changeWeek/toggleDay aufgerufen; beim Start wird peach_ui
@@ -637,7 +645,11 @@ repairSlots()           Selbstheilung der Slot-Zuordnung, laeuft BEI JEDEM START
 - Fortschritt-Block (.week-progress): Cream-Block mit grosser %-Zahl (Bowlby One SC) + Kapsel-Bar
   (--accent Rex-Pink, gruen --st-up bei 100%). Kein Rex-Bild (der Rex steht im Kopf).
 - Rex-Moment "Training geschafft" (#rm-[di]) am Ende des offenen, kompletten Tages — siehe App-Ebene "Rex".
-- Uebersicht: vertikale Kapsel-Balken (.ov-bar = Pill-Track, .ov-bar-fill von unten) —
+- Uebersicht: vertikale Kapsel-Balken (.ov-bar = Pill-Track, .ov-bar-fill von unten) — Hoehe seit 22.12.2026
+  (Version -02) als AUSSCHNITT, nicht ab 0 kg (ovScale(vals,inv)): beste Woche 100 %, schwaechste mind. 25 %. Der
+  Ausschnitt ist nie kleiner als 15 % des Hoechstgewichts, damit 100 -> 102 kg ein kleiner Unterschied bleibt.
+  Massgeblich ist nur die aktuelle Uebung im aktuellen Bereich; graue Wochen werden gekappt (darunter 12 %).
+  Der Satz "Die Balken beginnen nicht bei 0 kg, damit du Unterschiede siehst." oben muss stehen bleiben (ehrlich) —
   aktuelle Woche (S.week) --accent, andere Wochen --bar-past (Cyan), Wochen mit einer ANDEREN Uebung grau
   (--text-ghost). Titel = zuletzt trainierte Uebung; kg-Zugewinn und Start/Aktuell zaehlen nur
   Wochen MIT DIESER Uebung UND diesem Wdh.-Bereich (r0), darunter die Zeile "Davor: … (grau, nicht eingerechnet)"
@@ -1092,6 +1104,10 @@ dort, Rexi vorher fragen. references/ NIE ins Repo kopieren.
 
 ## Aenderungs-Historie (Kurzfassung, neueste zuerst)
 
+NEU. **Kompakter Kopf + deutliche Balken (22.12.2026, Version 2026-12-22-02).** Wunsch nach dem Design-Feinschliff:
+   (1) Kopf wird beim Scrollen zu einer Zeile (193 -> 56 px, 137 px mehr Platz fuer die Uebungen), (2) Balken der
+   Uebersicht als Ausschnitt statt ab 0 kg, vorher sahen 130 und 140 kg gleich hoch aus. Nur Darstellung: 180
+   Ansichten Vorher/Nachher gleich (Texte, Werte, Aktionen) bis auf den neuen Hinweissatz. Test: kopf-uebersicht.
 NEU. **Design-Feinschliff: Lesbarkeit + Ausrichtung (22.12.2026, Version 2026-12-22-01).** Auftrag: Design-
    Schwaechen suchen, an den Funktionen NICHTS aendern. Nur CSS und Darstellung in renderT/renderEx/renderOv:
    (1) Uebungsnamen brechen auf mehrere Zeilen um statt abgeschnitten zu werden (45 von 147 waren bei 390 px

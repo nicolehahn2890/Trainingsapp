@@ -8,6 +8,8 @@ const { chromium } = (()=>{try{return require('playwright')}catch(e){return requ
 const PEACH_URL=process.env.PEACH_URL||'http://127.0.0.1:8765/index.html';
 let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844}});const page=await ctx.newPage();
+// 3/4 Tage und Zyklus stehen nur im vollen Kopf (ganz oben) — nach dem Scrollen zeigt er nur Tabs + Wochenwahl
+const oben=async s=>{await page.evaluate(()=>window.scrollTo(0,0));await page.click(s)};
 const errs=[];page.on('pageerror',e=>errs.push(e.message));
 await page.goto(PEACH_URL);
 const st=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('peach_v4')||'{}'));
@@ -69,12 +71,12 @@ ok(!d['cycle2__w1__d0__e3']&&d['cycle2__w1__d0__e4'].exercise==='Split Squat Kur
 ok(Object.keys(d).some(k=>/^cycle2__w1__d0__e([8-9]|\d\d)$/.test(k)&&d[k].exercise==='Leg Curls stehend'),'Update: Leg Curls aus Tag A geparkt (Werte gespeichert)');
 ok((await counts())==='7/8,8/8,8/8,7/7','Z2 W1: alle Tage vollstaendig bis auf die neue 2. Glute-Med-Zeile ('+(await counts())+')');
 // Alte Zyklen: globaler Umschalter, alte Plaene, kein Wochen-Marker
-await page.click('#cycle-cycle1');await page.waitForTimeout(60);
+await oben('#cycle-cycle1');await page.waitForTimeout(60);
 let t=await page.$$eval('.day-title',e=>e.map(x=>x.textContent).join('|'));ok(t.startsWith('Tag A – Beine'),'Z1 4 Tage: alter Plan');
-await page.click('#plan-p3');await page.waitForTimeout(60);
+await oben('#plan-p3');await page.waitForTimeout(60);
 t=await page.$$eval('.day-title',e=>e.map(x=>x.textContent).join('|'));
 ok(t==='Tag A – Ganzkörper|Tag B – Ganzkörper|Tag C – Ganzkörper'&&!Object.keys(await st()).some(k=>k.startsWith('wt__cycle1')),'Z1 3 Tage: alter Plan, kein Wochen-Marker in altem Zyklus');
-await page.click('#plan-p4');
+await oben('#plan-p4');
 
 // ---------- 3. ALLE ANSICHTEN RENDERN ----------
 const R=await page.evaluate(()=>{const bad=[];let n=0;const keep=[S.pt,S.cy,S.week,S.view];
@@ -85,13 +87,13 @@ const R=await page.evaluate(()=>{const bad=[];let n=0;const keep=[S.pt,S.cy,S.we
 ok(R.bad.length===0,'Alle '+R.n+' Ansichten (2 Plaene x 6 Zyklen x 12 Wochen x 2, alle Tage offen) ohne Fehler/undefined/NaN '+R.bad.slice(0,3).join(' '));
 
 // ---------- 4. NEUER ZYKLUS 3 MIT GEMISCHTEN WOCHEN ----------
-await page.click('#cycle-cycle3');await page.evaluate(()=>setWeek(1));await page.waitForTimeout(60);
+await oben('#cycle-cycle3');await page.evaluate(()=>setWeek(1));await page.waitForTimeout(60);
 ok((await active())==='plan-p4'&&(await counts())==='0/8,0/8,0/8,0/7','Z3 W1: neuer Zyklus startet mit 4 Tagen (wie zuletzt angezeigt)');
 let C=await rows(2);ok(C[4][0]==='Beinbeuger'&&C[4][1]==='Leg Curls sitzend (Precor)','Z3 W1: Beinbeuger Tag C aus Z2 uebernommen');
 let Aw=await rows(0);ok(Aw.length===8&&Aw[5][1]==='RDL Langhantel'&&Aw[6][1]==='Adduktionsmaschine','Z3 W1: Tag A uebernimmt RDL/Adduktion');
 ok(Aw[2][0]==='Glute Med'&&Aw[3][0]==='Glute Med'&&Aw[3][1]!=='– Übung wählen –'&&Aw[2][1]!==Aw[3][1],'Z3 W1: beide Glute-Med-Zeilen in Tag A vorbelegt, ohne Dopplung ('+Aw[2][1]+' / '+Aw[3][1]+')');
 // Woche 1 auf 3 Tage
-await page.click('#plan-p3');await page.waitForTimeout(60);
+await oben('#plan-p3');await page.waitForTimeout(60);
 ok(!(await sheet())&&(await counts())==='0/9,0/8,0/9','Z3 W1 -> 3 Tage (9/8/9)');
 const B3=await rows(1);ok(B3[4][0]==='Beinbeuger'&&B3[4][1]==='Leg Curls sitzend (Precor)'&&B3.filter(r=>r[0]==='Glute Max').length===2,'3-Tage Tag B: Beinbeuger aus 4-Tage Tag C, 2x Glute Max');
 const A3=await rows(0);ok(A3[6][1]==='Latzug (breit)'&&A3[7][1]==='KH Seitheben','3-Tage Tag A: Ruecken/Schultern aus 4-Tage Tag B');
@@ -144,11 +146,11 @@ ok((await active())==='plan-p4','W12 startet wie W11 (4 Tage)');
 const ban=await page.textContent('#view-training');
 ok(ban.includes('Letzte Woche von Zyklus 3')&&ban.includes('Danach geht es mit Zyklus 4 weiter.'),'W12: Zyklus-Ende-Banner');
 // Zyklus 4: Uebernahme aus der juengsten Woche (W11 = 4 Tage, W9 = 3 Tage)
-await page.click('#cycle-cycle4');await page.evaluate(()=>setWeek(1));await page.waitForTimeout(60);
+await oben('#cycle-cycle4');await page.evaluate(()=>setWeek(1));await page.waitForTimeout(60);
 const z4=await rows(2);ok(z4.every(r=>r[1]!=='– Übung wählen –'),'Z4 W1: alle Zeilen vorbelegt');
-await page.click('#plan-p3');await page.waitForTimeout(60);
+await oben('#plan-p3');await page.waitForTimeout(60);
 const z43=[...(await rows(0)),...(await rows(1)),...(await rows(2))];ok(z43.every(r=>r[1]!=='– Übung wählen –'),'Z4 W1 (3 Tage): alle 26 Zeilen vorbelegt');
-await page.click('#plan-p4');await page.waitForTimeout(40);
+await oben('#plan-p4');await page.waitForTimeout(40);
 
 // ---------- 5. LAYOUT ----------
 for(const wd of [390,430]){

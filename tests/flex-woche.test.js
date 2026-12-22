@@ -8,6 +8,8 @@ const { chromium } = (()=>{try{return require('playwright')}catch(e){return requ
 const PEACH_URL=process.env.PEACH_URL||'http://127.0.0.1:8765/index.html';
 let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 (async()=>{const b=await chromium.launch();const page=await (await b.newContext({viewport:{width:390,height:844}})).newPage();
+// 3/4 Tage und Zyklus stehen nur im vollen Kopf (ganz oben) — nach dem Scrollen zeigt er nur Tabs + Wochenwahl
+const oben=async s=>{await page.evaluate(()=>window.scrollTo(0,0));await page.click(s)};
 const errs=[];page.on('pageerror',e=>errs.push(e.message));
 const fresh=async(data,ui)=>{await page.goto(PEACH_URL);await page.evaluate(([d,u])=>{localStorage.clear();localStorage.setItem('peach_mig_add','1');if(d)localStorage.setItem('peach_v4',JSON.stringify(d));if(u)localStorage.setItem('peach_ui',JSON.stringify(u));},[data,ui]);await page.reload();await page.waitForTimeout(250);};
 const st=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('peach_v4')||'{}'));
@@ -48,7 +50,7 @@ const M=[['Hip Thrusts Langhantel','Kabel Kickback Stehend','Abduktionsmaschine'
 const base=await page.evaluate(M=>{const d={pv__done:1,pv__v3:1};P4.forEach((day,di)=>day.e.forEach((sl,ei)=>{d['cycle3__w1__d'+di+'__e'+ei]={exercise:M[di][ei],extraSets:0,weight:'50',reps:Array.from({length:sl.s},()=>String(sl.r[1]))}}));return d},M);
 await fresh(base,{view:'training',week:2,cy:'cycle3',pt:'p4',openDays:{}});
 ok((await active())==='plan-p4'&&(await counts())==='0/8,0/8,0/8,0/7','W2 startet wie die Vorwoche mit 4 Tagen');
-await page.click('#plan-p3');await page.waitForTimeout(120);
+await oben('#plan-p3');await page.waitForTimeout(120);
 let d=await st();
 ok(!(await sheet())&&(await active())==='plan-p3'&&(await counts())==='0/9,0/8,0/9'&&d['wt__cycle3__w2']==='p3','Leere Woche -> 3 Tage ohne Rueckfrage, Wahl als wt__cycle3__w2 gespeichert');
 const exp3=await page.evaluate(M=>P3.map(d=>d.e.map(x=>M[x.t[0]][x.t[1]])),M);
@@ -76,7 +78,7 @@ await page.click('.week-arrow >> nth=1');await page.waitForTimeout(100);
 ok((await active())==='plan-p3'&&(await counts())==='0/9,0/8,0/9','W3 startet wie die Vorwoche mit 3 Tagen');
 let r=await rows(2);ok(r[2]==='Kabel Abduktion Stehend','W3: einmaliger Wechsel zurueckgenommen');
 // W3 auf 4 Tage
-await page.click('#plan-p4');await page.waitForTimeout(100);
+await oben('#plan-p4');await page.waitForTimeout(100);
 ok(!(await sheet())&&(await counts())==='0/8,0/8,0/8,0/7','W3 auf 4 Tage umgestellt');
 const A=await rows(0),B=await rows(1);
 ok(B[2]==='Latzug Maschine (Panatta)','4-Tage-Woche uebernimmt "ab jetzt"-Wechsel aus der 3-Tage-Woche (Partnerzeile)');
@@ -97,13 +99,13 @@ let wk=await page.$$eval('#week-pick .wk-btn',e=>e.map(x=>x.className));
 ok(wk[0].includes('has')&&wk[1].includes('cur')&&!wk[2].includes('has'),'Wochen-Auswahl markiert 3- und 4-Tage-Wochen mit Werten');
 await page.keyboard.press('Escape');
 // Umstellen einer Woche mit Werten: Rueckfrage
-await page.click('#plan-p4');await page.waitForTimeout(100);
+await oben('#plan-p4');await page.waitForTimeout(100);
 ok(await sheet()&&(await page.textContent('#sheet .sheet')).includes('Woche 2 auf 4 Tage'),'Woche mit Werten umstellen -> Rueckfrage');
 await page.click('#sheet .sheet-cancel');await page.waitForTimeout(80);
 ok((await active())==='plan-p3'&&(await st())['wt__cycle3__w2']==='p3','Abbrechen: bleibt bei 3 Tagen');
-await page.click('#plan-p4');await page.click('#sheet .sheet-btn.pri');await page.waitForTimeout(100);
+await oben('#plan-p4');await page.click('#sheet .sheet-btn.pri');await page.waitForTimeout(100);
 d=await st();ok((await active())==='plan-p4'&&d['wt__cycle3__w2']==='p4'&&d['p3cycle3__w2__d0__e0'].weight==='55','Umstellen: 4 Tage, Werte der 3-Tage-Woche bleiben gespeichert');
-await page.click('#plan-p3');await page.waitForTimeout(100);
+await oben('#plan-p3');await page.waitForTimeout(100);
 ok(!(await sheet())&&(await active())==='plan-p3','Zurueck auf 3 Tage ohne Rueckfrage (4-Tage-Woche ohne Werte)');
 await rows(0);ok((await page.inputValue('.day-body .w-input >> nth=0'))==='55','Werte der 3-Tage-Woche wieder da');
 // Uebersicht: 3- und 4-Tage-Wochen in einem Verlauf
@@ -137,9 +139,9 @@ ok(d.pv__p3cycle2===2&&d.pv__v3===1&&!d.pv__p3cycle3,'3-Tage-Zyklus mit V2-Werte
 ok(strip(d)===strip(v2),'V2-Daten unveraendert (keine Umsortierung)');
 ok(await page.evaluate(()=>!!localStorage.getItem('peach_v4_pre_v3')),'Sicherheitskopie peach_v4_pre_v3');
 r=await rows(0);ok(r.length===8&&r[4]==='Adduktionsmaschine'&&r[5]==='Latzug (breit)','Zyklus 2 (3 Tage) zeigt weiter den bisherigen Plan (8 Zeilen, Adduktoren an Platz 5)');
-await page.click('#plan-p4');await page.waitForTimeout(80);
+await oben('#plan-p4');await page.waitForTimeout(80);
 d=await st();ok(!d['wt__cycle2__w1']&&(await active())==='plan-p4','Zyklus mit Plan-Marker: Umschalter global wie bisher (kein Wochen-Marker)');
-await page.click('#cycle-cycle3');await page.click('#plan-p3');await page.waitForTimeout(80);
+await oben('#cycle-cycle3');await oben('#plan-p3');await page.waitForTimeout(80);
 ok((await counts())==='0/9,0/8,0/9','Leerer Zyklus 3: neuer 3-Tage-Plan');
 await page.reload();await page.waitForTimeout(200);
 const d2=await st();ok(strip(d2).length>0&&JSON.stringify(Object.keys(d2).filter(k=>k.startsWith('p3cycle2')).map(k=>d2[k]))===JSON.stringify(Object.keys(v2).filter(k=>k.startsWith('p3cycle2')).map(k=>v2[k])),'Neustart: V2-Daten weiter unveraendert (idempotent)');
