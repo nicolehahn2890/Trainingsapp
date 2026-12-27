@@ -1,6 +1,6 @@
 // Hersteller-Varianten (30.09.2026): Leg Curls liegend und Beinstrecker Maschine gibt es in der Auswahl nur
-// noch als (Panatta) / (Precor); Leg Curls sitzend ohne Hersteller (nur eine Maschine, siehe leg-curls-sitzend). Alte Eintraege mit den bisherigen Namen bleiben unveraendert
-// an ihrer Zeile; neue Zyklen schlagen die alten Namen nicht mehr vor.
+// noch als (Panatta) / (Precor); Leg Curls sitzend ohne Hersteller (nur eine Maschine, siehe leg-curls-sitzend). "Leg Curls liegend" bleibt unveraendert
+// an seiner Zeile; "Beinstrecker Maschine" war die Precor und wird umbenannt (siehe beinstrecker-precor).
 // Peach-App Browser-Test — Aufruf ueber tests/run.sh (startet den lokalen Server).
 const { chromium } = (()=>{try{return require('playwright')}catch(e){return require('/opt/node22/lib/node_modules/playwright')}})();
 const PEACH_URL=process.env.PEACH_URL||'http://127.0.0.1:8765/index.html';
@@ -20,8 +20,8 @@ const st=await page.evaluate(()=>JSON.parse(localStorage.getItem('peach_v4')));
 // Plan-Marker (pv__v3 seit 02.10.2026) sind keine Trainingsdaten
 const same=(a,b)=>{const ks=new Set([...Object.keys(a),...Object.keys(b)].filter(k=>k.indexOf('pv__')!==0||k==='pv__p3cycle1'));return [...ks].every(k=>JSON.stringify(a[k])===JSON.stringify(b[k]))};
 // Beinbeuger Tag C mit 2 Saetzen trainiert: behaelt seine Satzzahl (s0=2, Umstellung auf 3 Saetze am 02.10.2026)
-const dExp={...d,'cycle2__w1__d2__e4':{...d['cycle2__w1__d2__e4'],s0:2}};
-ok(same(st,dExp),'Alte Eintraege (liegend, sitzend, Beinstrecker, Einstellung) unveraendert (Beinbeuger merkt sich 2 Saetze)');
+const dExp={...d,'cycle2__w1__d2__e4':{...d['cycle2__w1__d2__e4'],s0:2},'cycle2__w1__d3__e4':{...d['cycle2__w1__d3__e4'],exercise:'Beinstrecker Maschine (Precor)'}};
+ok(same(st,dExp),'Alte Eintraege (liegend, sitzend, Einstellung) unveraendert, Beinstrecker heisst Precor (Beinbeuger merkt sich 2 Saetze)');
 const txt=async sel=>(await page.textContent(sel).catch(()=>''));
 ok((await txt('#pw-2-4 .pick-btn-txt'))==='Leg Curls sitzend','Z2 W2: alte Auswahl "Leg Curls sitzend" steht weiter in der Beinbeuger-Zeile');
 // Dropdowns
@@ -44,9 +44,9 @@ await page.click('body',{position:{x:5,y:5}});
 // neuer Zyklus: alte Namen werden nicht vorgeschlagen
 await page.evaluate(()=>{S.cy='cycle3';S.week=1;S.openDays={2:true,3:true};render()});
 ok((await txt('#pw-2-4 .pick-btn-txt'))==='Leg Curls liegend (Precor)','Z3 W1: Beinbeuger uebernimmt die neu gewaehlte Variante');
-ok((await txt('#pw-3-4 .pick-btn-txt'))==='– Übung wählen –','Z3 W1: Beinstrecker-Zeile leer (altes "Beinstrecker Maschine" ohne Hersteller wird nicht vorgeschlagen)');
+ok((await txt('#pw-3-4 .pick-btn-txt'))==='Beinstrecker Maschine (Precor)','Z3 W1: Beinstrecker-Zeile uebernimmt die Precor-Variante');
 // Nach Neustart: repairSlots laesst alte Namen an ihrer Zeile
 await page.reload();await page.waitForTimeout(250);
 const st2=await page.evaluate(()=>JSON.parse(localStorage.getItem('peach_v4')));
-ok(st2['p3cycle1__w12__d0__e4'].exercise==='Leg Curls liegend'&&st2['cycle2__w1__d2__e4'].exercise==='Leg Curls sitzend'&&st2['cycle2__w1__d3__e4'].exercise==='Beinstrecker Maschine','Nach Neustart: alte Eintraege an derselben Zeile');
+ok(st2['p3cycle1__w12__d0__e4'].exercise==='Leg Curls liegend'&&st2['cycle2__w1__d2__e4'].exercise==='Leg Curls sitzend'&&st2['cycle2__w1__d3__e4'].exercise==='Beinstrecker Maschine (Precor)','Nach Neustart: alte Eintraege an derselben Zeile');
 ok(errs.length===0,'keine JS-Fehler');console.log(fails?'FAILS '+fails:'ALL PASS');process.exitCode=fails?1:0;await b.close();})();

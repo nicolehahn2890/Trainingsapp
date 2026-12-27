@@ -53,7 +53,7 @@ auf main einmalig eine Sicherheitsfreigabe verlangen; dann kurz bestaetigen lass
   peach_try_[BUILD_ID], siehe checkUpdate),
   peach_ui (zuletzt offene Position: view/week/cy/pt/openDays — getrennt von peach_v4).
   Sicherheitskopien vor Daten-Eingriffen: peach_v4_pre_add, peach_v4_pre_fix, peach_v4_pre_v2,
-  peach_v4_pre_v3, peach_v4_pre_order, peach_v4_pre_ukm (Umbenennung Ueberkopfmaschine), peach_v4_pre_bst (Umbenennung B-Stance RDL), peach_v4_pre_lcs (Leg Curls sitzend). Unlesbares peach_v4 (kaputtes JSON) wird beim Start als Rohtext nach
+  peach_v4_pre_v3, peach_v4_pre_order, peach_v4_pre_ukm (Umbenennung Ueberkopfmaschine), peach_v4_pre_bst (Umbenennung B-Stance RDL), peach_v4_pre_lcs (Leg Curls sitzend), peach_v4_pre_bsp (Beinstrecker). Unlesbares peach_v4 (kaputtes JSON) wird beim Start als Rohtext nach
   peach_v4_corrupt kopiert und NICHT ueberschrieben (load/loadFailed).
   Plan-Version pro Zyklus steht als pv__-Marker IN peach_v4 (siehe Key-Formate).
   (peach_theme wurde entfernt — es gibt keinen Dark Mode mehr.)
@@ -516,7 +516,7 @@ expBackup()             Backup: JSON {app:'peach',v:1,date,data:S.data} in die Z
                         Fallback: Text ins bk-ta-Feld + markieren. UI unten in der Uebersicht (bk-card).
 impBackup()             Import: akzeptiert das Wrapper-Format ODER rohes peach_v4-Objekt. Validiert
                         Keys (__w_d_e / tip__ / set__), confirm() vor Ueberschreiben. Danach dieselben
-                        Korrekturen wie beim Start: markLegacy, markV3, migLegCurl, migUeberkopf, migBStance, migLegCurlSitz,
+                        Korrekturen wie beim Start: markLegacy, markV3, migLegCurl, migUeberkopf, migBStance, migLegCurlSitz, migBeinstrecker,
                         migOrderV2, migBBSets, migGMSets, migGXRange, repairSlots (seit 02.10.2026 — vorher zeigte ein aelteres Backup bis zum Neustart
                         verschobene Zeilen). pv__/wt__-Keys zaehlen nicht als Eintraege.
 checkUpdate()           Auto-Update gegen iOS-Webapp-Cache: holt die AUSGELIEFERTE index.html von
@@ -962,6 +962,9 @@ renameEx(alt, neu, Sicherheitskopie-Key) — fuer kuenftige Umbenennungen diesel
 Leg Curls sitzend (27.12.2026) in die andere Richtung: migLegCurlSitz benennt "Leg Curls sitzend (Precor)" auf
 "Leg Curls sitzend" um (Sicherheitskopie peach_v4_pre_lcs), gleich nach migBStance. Haben beide Namen eine eigene
 Einstellung/Notiz, gilt die unter (Precor) (zuletzt gezeigt), die andere bleibt unter dem alten Namen gespeichert.
+Beinstrecker (27.12.2026): "Beinstrecker Maschine" war immer die Precor -> migBeinstrecker benennt auf "(Precor)" um
+(Sicherheitskopie peach_v4_pre_bsp). Panatta + Precor bleiben beide in der Auswahl (zwei Maschinen). Damit ist nur noch
+"Leg Curls liegend" (allgemein) ungeklaert.
 REGEL: Hersteller nur in den Namen schreiben, wenn es wirklich zwei Maschinen gibt — sonst laufen zwei Namen
 auseinander und der Vorwert fehlt.
 RETIRED ist der allgemeine Weg, eine Uebung aus der Auswahl zu nehmen, ohne Daten zu verlieren (so auch
@@ -1116,14 +1119,20 @@ dort, Rexi vorher fragen. references/ NIE ins Repo kopieren.
 
 ## Aenderungs-Historie (Kurzfassung, neueste zuerst)
 
+NEU. **Beinstrecker: bisherige Eintraege sind Precor (27.12.2026, Version 2026-12-27-02).** Gleicher Fehler wie bei Leg
+   Curls sitzend: Zyklus 2 unter "Beinstrecker Maschine", Zyklus 3 "(Precor)" ohne Vorwert. Rexi hat immer die Precor
+   genutzt -> migBeinstrecker (renameEx, Start + Backup-Import). Auswahl unveraendert. Neuer Test
+   tests/beinstrecker-precor.test.js (gegen den alten Stand rot), hersteller angepasst. Alle 28 Testreihen gruen.
+   Offen: "Leg Curls liegend" (allgemein) wird in neuen Zyklen nicht vorgeschlagen — umbenennen erst, wenn Rexi das
+   Geraet nennt.
+
 NEU. **Leg Curls sitzend ohne Hersteller (27.12.2026, Version 2026-12-27-01).** Screenshot Z3 W1 Tag C: Beinbeuger ohne
    "(zuletzt …)". Ursache: Zyklus 2 lief unter "Leg Curls sitzend", Zyklus 3 unter "Leg Curls sitzend (Precor)" — zwei
    Namen, zwei Verlaeufe. Wunsch: Unterscheidung weg, es gibt nur eine Maschine. Auswahl, Stern und Tipp heissen jetzt
    "Leg Curls sitzend", migLegCurlSitz fuehrt Eintraege, Einstellung und Notiz zusammen (auch beim Backup-Import).
    (Precor) steht in RETIRED. Kein Plan- oder Datenumbau sonst. Neuer Test tests/leg-curls-sitzend.test.js (gegen den
    alten Stand rot); hersteller, planwechsel, gesamtcheck, randfaelle und tag-a-erweiterung auf den neuen Namen
-   gezogen. Alle 27 Testreihen gruen. Offen: "Leg Curls liegend" und "Beinstrecker Maschine" (allgemein) werden in
-   neuen Zyklen weiter nicht vorgeschlagen — dort gibt es zwei Geraete, umbenennen erst, wenn Rexi das Geraet nennt.
+   gezogen. Alle 27 Testreihen gruen.
 NEU. **Designsystem auf App-Stand (22.12.2026, keine neue App-Version).** Wunsch: "das design system aktualisieren".
    Artefakt "Peach Project - Neobrutalism" beschrieb noch die Fassung vor Rex (Lavendel, lila Kopf, Archivo Black,
    Pixel-Pfirsich, 3 Zyklen). Jetzt wie Version 2026-12-22-02, siehe App-Ebene "Rex". An der App nichts geaendert.

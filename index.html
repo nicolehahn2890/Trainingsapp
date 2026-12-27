@@ -898,7 +898,9 @@ function migLegCurlSitz(){
   }catch{}
   renameEx(OLD,NEW,bk);
 }
-migUeberkopf();migBStance();migLegCurlSitz();
+// Beinstrecker (27.12.2026): "Beinstrecker Maschine" war immer die Precor — beide Varianten bleiben in der Auswahl.
+function migBeinstrecker(){renameEx('Beinstrecker Maschine','Beinstrecker Maschine (Precor)','peach_v4_pre_bsp')}
+migUeberkopf();migBStance();migLegCurlSitz();migBeinstrecker();
 
 // SELBSTHEILUNG DER SLOT-ZUORDNUNG (Nachtrag zur Migration oben).
 // Die Migration hat STUR alle Wochen um +1 geschoben. Wer aber trainiert hat, WAEHREND die
@@ -915,9 +917,9 @@ for(const c in EXERCISES)for(const ex of EXERCISES[c])CATOF[ex]=c;
 // HERSTELLER-VARIANTEN (30.09.2026): "Leg Curls liegend" und "Beinstrecker Maschine" gibt es in
 // der Auswahl nur noch als (Panatta) / (Precor) — die Geraete haben unterschiedliche Gewichte.
 // "Leg Curls sitzend" steht ohne Hersteller (27.12.2026): davon gibt es nur eine Maschine (migLegCurlSitz).
-// Die alten Namen bleiben BEKANNT (Kategorie), damit alte Eintraege
-// unveraendert an ihrer Zeile stehen; umbenannt wird nichts, weil unklar ist, welches Geraet es
-// war. Neue Zyklen schlagen sie nicht mehr vor (carryMap), die Auswahl zeigt nur die Varianten.
+// Die alten Namen bleiben BEKANNT (Kategorie), damit alte Eintraege an ihrer Zeile stehen. "Beinstrecker
+// Maschine" war die Precor (migBeinstrecker); "Leg Curls liegend" bleibt unveraendert, weil unklar ist,
+// welches Geraet es war. Neue Zyklen schlagen sie nicht mehr vor (carryMap), die Auswahl zeigt nur die Varianten.
 // Single-Leg RDL (23.10.2026): ersetzt durch B-Stance RDL, alte Eintraege bleiben wie oben bekannt.
 // B-Stance RDL (05.12.2026): aufgeteilt in Maschine / Belt Squat / KH / LH, alte Eintraege benennt migBStance um.
 const RETIRED={"Leg Curls sitzend (Precor)":"Beinbeuger","Leg Curls liegend":"Beinbeuger","Beinstrecker Maschine":"Beinstrecker","Single-Leg RDL":"Glute & Hams","Überkopfmaschine":"Schultern","B-Stance RDL":"Glute & Hams"};
@@ -1940,7 +1942,7 @@ function impBackup(){
   if(have>0&&!confirm('Achtung: Hier sind bereits '+have+' Einträge gespeichert. Wirklich mit dem Backup ('+n+' Einträge) überschreiben?'))return;
   // Gleiche Korrekturen wie beim Start (sonst zeigte ein aelteres Backup bis zum Neustart verschobene
   // Zeilen, und Eingaben landeten im falschen Eintrag): Plan-Marker, Umbenennung, Reihenfolge, Zuordnung.
-  S.data=data;markLegacy(S.data);markV3(S.data);migLegCurl();migUeberkopf();migBStance();migLegCurlSitz();migOrderV2();migBBSets(S.data);migGMSets(S.data);migGXRange(S.data);repairSlots();
+  S.data=data;markLegacy(S.data);markV3(S.data);migLegCurl();migUeberkopf();migBStance();migLegCurlSitz();migBeinstrecker();migOrderV2();migBBSets(S.data);migGMSets(S.data);migGXRange(S.data);repairSlots();
   loadFailed=false; // gueltige Daten sind da: Speichern wieder normal, die Lese-Warnung verschwindet (save)
   save();
   if(cyNum(S.cy)>cycleCount())S.cy='cycle'+cycleCount(); // Backup mit weniger Zyklen als angezeigt
@@ -2185,7 +2187,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measureHdr);
 // weiter die alte Datei an, wird es beim naechsten Start einfach wieder versucht.
 // Die Zaehlung liegt in sessionStorage, damit ein hartnaeckiger Cache nicht endlos neu laedt,
 // der naechste App-Start es aber erneut probiert. Daten in peach_v4 bleiben unberuehrt.
-const BUILD_ID='2026-12-27-01';
+const BUILD_ID='2026-12-27-02';
 let verLastCheck=0,verReloading=false;
 function checkUpdate(){
   const now=Date.now();
