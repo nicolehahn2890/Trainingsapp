@@ -34,7 +34,7 @@ for(const w of [1,2]){
 }
 ok([0,1,2].every(e=>at(3,e).exercise===old8[e])&&!at(3,3).exercise&&at(3,4).exercise==='Split Squat Kurzhantel'&&at(3,5).exercise==='RDL Langhantel'&&at(3,5).weight==='240','W3 (8er-Fassung mit Beinbeuger): 2. Glute Med frei, Split Squat/RDL eine Zeile weiter');
 ok(at(3,6).exercise==='Adduktionsmaschine'&&at(3,6).weight==='260'&&at(3,7).exercise==='Panatta Super Crunch'&&at(3,7).weight==='270','W3: Adduktion und Bauch an ihrer Zeile');
-const p3=parked(3);ok(p3.length===1&&p3[0].exercise==='Leg Curls sitzend (Precor)'&&p3[0].weight==='250','W3: Leg Curls (Precor) geparkt, Gewicht erhalten');
+const p3=parked(3);ok(p3.length===1&&p3[0].exercise==='Leg Curls sitzend'&&p3[0].weight==='250','W3: Leg Curls (Precor) geparkt und auf "Leg Curls sitzend" umbenannt, Gewicht erhalten');
 ok([0,1,2].every(e=>at(4,e).exercise===cur7[e])&&!at(4,3).exercise&&[4,5,6,7].every(e=>at(4,e).exercise===cur7[e-1]&&at(4,e).weight===String(300+(e-1)*10)),'W4 (7er-Fassung 02.-04.10.): alles ab Glute & Quad eine Zeile weiter, 2. Glute Med frei');
 ok(parked(4).length===0,'W4: nichts geparkt');
 ok(Object.keys(st).filter(k=>/^cycle2__w[1234]__d0__e\d+$/.test(k)).length===29,'Kein Eintrag verloren (7+7+8+7)');

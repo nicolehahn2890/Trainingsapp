@@ -53,7 +53,7 @@ const snap=JSON.stringify(Object.keys(d).sort().map(k=>[k,d[k]]));await page.rel
 d=await st();ok(JSON.stringify(Object.keys(d).sort().map(k=>[k,d[k]]))===snap,'Neustart nach Import aendert nichts mehr');
 
 // 4. Beinbeuger Tag C: 2 -> 3 Saetze
-const LC='Leg Curls sitzend (Precor)';
+const LC='Leg Curls sitzend';
 await fresh({pv__done:1,pv__v3:1,
   'cycle2__w1__d2__e4':E(LC,40,['12','12'],0),           // mit 2 Saetzen fertig trainiert
   'cycle2__w2__d2__e4':E(LC,42,['10','10','10'],1),      // per "+" auf 3 Saetze

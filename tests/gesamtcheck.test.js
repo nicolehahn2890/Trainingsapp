@@ -54,7 +54,7 @@ const old=await page.evaluate(A8=>{
   // Z2 W1 im 4-Tage-Plan V2: Tag A noch in der 8er-Fassung (mit Beinbeuger), B-D wie heute
   A8.forEach((ex,ei)=>{d['cycle2__w1__d0__e'+ei]={exercise:ex,extraSets:0,weight:String(60+ei),reps:['8','8','8'].slice(0,ei===0||ei===3?3:2)}});
   const M={1:['Kickback Maschine','Kabel Abduktion Stehend','Latzug (breit)','Rudermaschine (Panatta)','KH Seitheben','Butterfly Reverse Maschine','Brustpresse (Panatta)','Crunches am Kabelzug'],
-           2:['Hip Thrust Maschine','Glute Bridge Langhantel','3D Abduktor Maschine','Glute Hyperextensions','Leg Curls sitzend (Precor)','High Row Maschine','Seitheben Kabel','Pallof Press'],
+           2:['Hip Thrust Maschine','Glute Bridge Langhantel','3D Abduktor Maschine','Glute Hyperextensions','Leg Curls sitzend','High Row Maschine','Seitheben Kabel','Pallof Press'],
            3:['Hip Thrusts Multipresse','Abduktionsmaschine stehend','Reverse Lunge','RDL Kurzhanteln','Beinstrecker Maschine (Panatta)','Adduktion Kabel Stehend','Dead Bug']};
   for(const di in M)M[di].forEach((ex,ei)=>{const sl=P4[di].e[ei];d['cycle2__w1__d'+di+'__e'+ei]={exercise:ex,extraSets:0,weight:String(40+ei),reps:Array.from({length:sl.s},()=>String(sl.r[1]))}});
   return d;
@@ -89,13 +89,13 @@ ok(R.bad.length===0,'Alle '+R.n+' Ansichten (2 Plaene x 6 Zyklen x 12 Wochen x 2
 // ---------- 4. NEUER ZYKLUS 3 MIT GEMISCHTEN WOCHEN ----------
 await oben('#cycle-cycle3');await page.evaluate(()=>setWeek(1));await page.waitForTimeout(60);
 ok((await active())==='plan-p4'&&(await counts())==='0/8,0/8,0/8,0/7','Z3 W1: neuer Zyklus startet mit 4 Tagen (wie zuletzt angezeigt)');
-let C=await rows(2);ok(C[4][0]==='Beinbeuger'&&C[4][1]==='Leg Curls sitzend (Precor)','Z3 W1: Beinbeuger Tag C aus Z2 uebernommen');
+let C=await rows(2);ok(C[4][0]==='Beinbeuger'&&C[4][1]==='Leg Curls sitzend','Z3 W1: Beinbeuger Tag C aus Z2 uebernommen');
 let Aw=await rows(0);ok(Aw.length===8&&Aw[5][1]==='RDL Langhantel'&&Aw[6][1]==='Adduktionsmaschine','Z3 W1: Tag A uebernimmt RDL/Adduktion');
 ok(Aw[2][0]==='Glute Med'&&Aw[3][0]==='Glute Med'&&Aw[3][1]!=='– Übung wählen –'&&Aw[2][1]!==Aw[3][1],'Z3 W1: beide Glute-Med-Zeilen in Tag A vorbelegt, ohne Dopplung ('+Aw[2][1]+' / '+Aw[3][1]+')');
 // Woche 1 auf 3 Tage
 await oben('#plan-p3');await page.waitForTimeout(60);
 ok(!(await sheet())&&(await counts())==='0/9,0/8,0/9','Z3 W1 -> 3 Tage (9/8/9)');
-const B3=await rows(1);ok(B3[4][0]==='Beinbeuger'&&B3[4][1]==='Leg Curls sitzend (Precor)'&&B3.filter(r=>r[0]==='Glute Max').length===2,'3-Tage Tag B: Beinbeuger aus 4-Tage Tag C, 2x Glute Max');
+const B3=await rows(1);ok(B3[4][0]==='Beinbeuger'&&B3[4][1]==='Leg Curls sitzend'&&B3.filter(r=>r[0]==='Glute Max').length===2,'3-Tage Tag B: Beinbeuger aus 4-Tage Tag C, 2x Glute Max');
 const A3=await rows(0);ok(A3[6][1]==='Latzug (breit)'&&A3[7][1]==='KH Seitheben','3-Tage Tag A: Ruecken/Schultern aus 4-Tage Tag B');
 ok((await page.textContent('#ph-0-0')).includes('zuletzt: Z2 W1 · Tag A · 4-Tage'),'Z3 W1 (3 Tage): Vorwert zur Orientierung aus Z2 W1 4-Tage');
 ok((await page.$$('#pb-0-0 .pbadge')).length===0&&(await page.$$('#wp-box:not(.hidden)')).length===0,'Woche 1: kein Badge, kein Wochenbalken');
